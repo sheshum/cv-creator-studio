@@ -1,4 +1,5 @@
 import "server-only";
+import { z } from "zod";
 import { getPool } from "./db";
 import type { CvData } from "./templates/types";
 
@@ -10,7 +11,7 @@ export interface Cv {
   data: CvData;
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const cvIdSchema = z.uuid();
 
 interface Row {
   id: string;
@@ -37,7 +38,7 @@ export async function createCv(templateSlug: string, templateVersion: number): P
 }
 
 export async function getCv(id: string): Promise<Cv | null> {
-  if (!UUID.test(id)) return null;
+  if (!cvIdSchema.safeParse(id).success) return null;
   const { rows } = await getPool().query<Row>("select * from cvs where id = $1", [id]);
   return rows[0] ? toCv(rows[0]) : null;
 }

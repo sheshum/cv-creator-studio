@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { createCv, getCv, saveSection as persistSection } from "./cv";
 import { getTemplateMeta } from "./templates/load";
 import type { SectionEntry, SectionMeta } from "./templates/types";
@@ -8,8 +9,17 @@ import type { SectionEntry, SectionMeta } from "./templates/types";
 const MAX_LEN = 5000;
 const MAX_ENTRIES = 30;
 
+const startSchema = z.object({ template: z.string() });
+
+const saveSchema = z.object({
+  cvId: z.uuid(),
+  sectionId: z.string(),
+  intent: z.enum(["back", "next"]).default("next"),
+  count: z.coerce.number().int().min(0).max(MAX_ENTRIES).catch(0),
+});
+
 export async function startCv(formData: FormData) {
-  const slug = String(formData.get("template") ?? "");
+  const { template: slug } = startSchema.parse(Object.fromEntries(formData));
   const meta = await getTemplateMeta(slug);
   if (!meta) throw new Error("Unknown template");
   const cv = await createCv(meta.slug, meta.version);
@@ -25,9 +35,7 @@ function readEntry(formData: FormData, section: SectionMeta, prefix: string): Se
 }
 
 export async function saveSection(formData: FormData) {
-  const cvId = String(formData.get("cvId") ?? "");
-  const sectionId = String(formData.get("sectionId") ?? "");
-  const intent = String(formData.get("intent") ?? "next");
+  const { cvId, sectionId, intent, count } = saveSchema.parse(Object.fromEntries(formData));
 
   const cv = await getCv(cvId);
   if (!cv) throw new Error("CV not found");
@@ -39,7 +47,6 @@ export async function saveSection(formData: FormData) {
   // Only fields declared in the template's meta.json are ever stored.
   let value: SectionEntry | SectionEntry[];
   if (section.repeatable) {
-    const count = Math.min(Number(formData.get("count")) || 0, MAX_ENTRIES);
     value = Array.from({ length: count }, (_, i) => readEntry(formData, section, `e.${i}.`)).filter((e) =>
       Object.values(e).some(Boolean),
     );
