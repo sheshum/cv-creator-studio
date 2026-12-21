@@ -38,7 +38,7 @@ templates/<slug>/
 
 Field types: `text`, `email`, `tel`, `url`, `textarea`, `date-range`-style fields are modelled as two `text` fields in M1.
 
-`template.html` uses a tiny Mustache subset: `{{field}}` (HTML-escaped), `{{#section}}...{{/section}}` (loop for repeatable sections, conditional for plain sections / non-empty values), `{{^section}}...{{/section}}` (inverse). I implement the renderer myself (~80 lines, no dependency). Values are always escaped, and the result is shown inside `<iframe sandbox srcdoc>` so template HTML cannot run script in the app origin. This matters because user-authored templates (Studio, M4) will be untrusted.
+`template.html` is rendered with the `mustache` library (logic-less, HTML-escaped by default): `{{field}}`, `{{#section}}...{{/section}}` (loop / scope), `{{^section}}...{{/section}}` (inverse). The renderer also passes `has.<section>` flags so headings can be hidden for empty sections. Values are always escaped, and the result is shown inside `<iframe sandbox srcdoc>` so template HTML cannot run script in the app origin. This matters because user-authored templates (Studio, M4) will be untrusted.
 
 ## 3. Data and storage
 
@@ -62,7 +62,7 @@ A `templates` table is **not** added in M1; it is added when Studio introduces u
 
 ## 4. Choices I'm making (shout if you disagree)
 
-1. **No ORM.** Plain SQL with the `pg` driver, one SQL migration file and a small migrate script. One small dependency, easy to swap for Drizzle/Prisma later.
+1. **No ORM.** Plain SQL with the `pg` driver (validation with `zod`, rendering with `mustache`), one SQL migration file and a small migrate script. One small dependency, easy to swap for Drizzle/Prisma later.
 2. **Built-in templates on disk, not in the DB** for M1.
 3. **JSONB for CV content** instead of normalized tables.
 4. **Capability-URL access** instead of any auth in M1.
