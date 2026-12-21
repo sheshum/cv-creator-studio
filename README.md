@@ -38,7 +38,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 ## CV Creator: local setup
 
 ```bash
-docker compose up -d db
+docker compose up -d cv-creator-db
 cp .env.example .env.local
 pnpm db:migrate
 pnpm dev

@@ -1,5 +1,6 @@
 services:
-  db:
+  cv-creator-db:
+    container_name: cv-creator-db
     image: postgres:16
     environment:
       POSTGRES_USER: cv
