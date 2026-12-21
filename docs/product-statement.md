@@ -53,11 +53,10 @@ Core functionality should be pay-as-you-go. Additional functionalities might be 
 ## Milestones
 
 * __M1__: Core features. Predefined templates should be designed and available in the app, 2 to 3 is enough for the start. Template creation flow is implemented with manual data entry. User can download the finished CV.
-There is on account creation, login or subscription mechanism.
+There is no account creation, login or subscription mechanism.
 
 * __M2__: File upload and LLM parsing. User can upload an existing file (.doc, .pdf, .txt). Template is prepopulated with parsed data. LLMs are leveraged for parsing. Local free models can be used for testing.
 
 * __M3__: Account creation and login. Adding LLM suggestions to CV form.
 
 * __M4__: Studio POC.
-
