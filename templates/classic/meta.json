@@ -1,0 +1,60 @@
+{
+  "slug": "classic",
+  "name": "Classic",
+  "description": "A clean single-column layout that works for most roles.",
+  "version": 1,
+  "sections": [
+    {
+      "id": "personal",
+      "title": "Personal details",
+      "repeatable": false,
+      "fields": [
+        { "id": "fullName", "label": "Full name", "type": "text", "required": true },
+        { "id": "headline", "label": "Professional headline", "type": "text" },
+        { "id": "email", "label": "Email", "type": "email" },
+        { "id": "phone", "label": "Phone", "type": "tel" },
+        { "id": "location", "label": "Location", "type": "text" },
+        { "id": "website", "label": "Website", "type": "url" }
+      ]
+    },
+    {
+      "id": "summary",
+      "title": "Summary",
+      "repeatable": false,
+      "fields": [
+        { "id": "text", "label": "Professional summary", "type": "textarea" }
+      ]
+    },
+    {
+      "id": "experience",
+      "title": "Experience",
+      "repeatable": true,
+      "fields": [
+        { "id": "role", "label": "Role", "type": "text", "required": true },
+        { "id": "company", "label": "Company", "type": "text" },
+        { "id": "start", "label": "Start", "type": "text", "placeholder": "Jan 2020" },
+        { "id": "end", "label": "End", "type": "text", "placeholder": "Present" },
+        { "id": "description", "label": "Description", "type": "textarea" }
+      ]
+    },
+    {
+      "id": "education",
+      "title": "Education",
+      "repeatable": true,
+      "fields": [
+        { "id": "degree", "label": "Degree / program", "type": "text", "required": true },
+        { "id": "school", "label": "School", "type": "text" },
+        { "id": "start", "label": "Start", "type": "text" },
+        { "id": "end", "label": "End", "type": "text" }
+      ]
+    },
+    {
+      "id": "skills",
+      "title": "Skills",
+      "repeatable": false,
+      "fields": [
+        { "id": "list", "label": "Skills (comma separated)", "type": "textarea" }
+      ]
+    }
+  ]
+}

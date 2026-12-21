@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{#personal}}{{fullName}}{{/personal}} - CV</title>
+<style>
+  @page { size: A4; margin: 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Georgia, "Times New Roman", serif; color: #1a1a1a; margin: 0; padding: 32px; line-height: 1.45; font-size: 14px; }
+  .cv { max-width: 780px; margin: 0 auto; }
+  h1 { font-size: 30px; margin: 0; letter-spacing: .5px; }
+  .headline { font-size: 16px; color: #444; margin: 2px 0 8px; }
+  .contact { font-size: 12.5px; color: #555; }
+  .contact span + span::before { content: " · "; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px; border-bottom: 1px solid #999; padding-bottom: 3px; margin: 22px 0 10px; }
+  .item { margin-bottom: 12px; }
+  .item-head { display: flex; justify-content: space-between; gap: 12px; font-weight: bold; }
+  .item-head .dates { font-weight: normal; color: #555; white-space: nowrap; }
+  .sub { color: #444; font-style: italic; }
+  .multiline { white-space: pre-line; margin: 4px 0 0; }
+</style>
+</head>
+<body>
+<div class="cv">
+  {{#personal}}
+  <header>
+    <h1>{{fullName}}</h1>
+    {{#headline}}<div class="headline">{{headline}}</div>{{/headline}}
+    <div class="contact">
+      {{#email}}<span>{{email}}</span>{{/email}}
+      {{#phone}}<span>{{phone}}</span>{{/phone}}
+      {{#location}}<span>{{location}}</span>{{/location}}
+      {{#website}}<span>{{website}}</span>{{/website}}
+    </div>
+  </header>
+  {{/personal}}
+
+  {{#summary}}{{#text}}
+  <section>
+    <h2>Summary</h2>
+    <p class="multiline">{{text}}</p>
+  </section>
+  {{/text}}{{/summary}}
+
+  {{?experience}}
+  <section>
+  <h2>Experience</h2>
+  {{#experience}}
+    <div class="item">
+      <div class="item-head"><span>{{role}}</span><span class="dates">{{start}}{{#end}} – {{end}}{{/end}}</span></div>
+      {{#company}}<div class="sub">{{company}}</div>{{/company}}
+      {{#description}}<p class="multiline">{{description}}</p>{{/description}}
+    </div>
+  {{/experience}}
+  </section>
+  {{/experience}}
+
+  {{?education}}
+  <section>
+  <h2>Education</h2>
+  {{#education}}
+    <div class="item">
+      <div class="item-head"><span>{{degree}}</span><span class="dates">{{start}}{{#end}} – {{end}}{{/end}}</span></div>
+      {{#school}}<div class="sub">{{school}}</div>{{/school}}
+    </div>
+  {{/education}}
+  </section>
+  {{/education}}
+
+  {{#skills}}{{#list}}
+  <section>
+    <h2>Skills</h2>
+    <p>{{list}}</p>
+  </section>
+  {{/list}}{{/skills}}
+</div>
+</body>
+</html>
