@@ -21,6 +21,7 @@
       "id": "summary",
       "title": "Summary",
       "repeatable": false,
+      "skippable": true,
       "fields": [
         { "id": "text", "label": "Professional summary", "type": "textarea" }
       ]
@@ -41,6 +42,7 @@
       "id": "education",
       "title": "Education",
       "repeatable": true,
+      "skippable": true,
       "fields": [
         { "id": "degree", "label": "Degree / program", "type": "text", "required": true },
         { "id": "school", "label": "School", "type": "text" },

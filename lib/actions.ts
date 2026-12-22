@@ -14,7 +14,7 @@ const startSchema = z.object({ template: z.string() });
 const saveSchema = z.object({
   cvId: z.uuid(),
   sectionId: z.string(),
-  intent: z.enum(["back", "next"]).default("next"),
+  intent: z.enum(["back", "next", "skip"]).default("next"),
   count: z.coerce.number().int().min(0).max(MAX_ENTRIES).catch(0),
 });
 
@@ -45,8 +45,13 @@ export async function saveSection(formData: FormData) {
   const section = meta.sections[index];
 
   // Only fields declared in the template's meta.json are ever stored.
+  const skipped = intent === "skip";
+  if (skipped && !section.skippable) throw new Error("Section is not skippable");
   let value: SectionEntry | SectionEntry[];
-  if (section.repeatable) {
+  if (skipped) {
+    // Skipping clears any earlier input so the section is left out of the CV.
+    value = section.repeatable ? [] : {};
+  } else if (section.repeatable) {
     value = Array.from({ length: count }, (_, i) => readEntry(formData, section, `e.${i}.`)).filter((e) =>
       Object.values(e).some(Boolean),
     );

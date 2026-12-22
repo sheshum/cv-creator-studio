@@ -36,6 +36,8 @@ templates/<slug>/
 }
 ```
 
+Sections may set `"skippable": true` (default `false`). The editor then shows a **Skip** button that clears the section's data and moves on without validating required fields.
+
 Field types: `text`, `email`, `tel`, `url`, `textarea`, `date-range`-style fields are modelled as two `text` fields in M1.
 
 `template.html` is rendered with the `mustache` library (logic-less, HTML-escaped by default): `{{field}}`, `{{#section}}...{{/section}}` (loop / scope), `{{^section}}...{{/section}}` (inverse). The renderer also passes `has.<section>` flags so headings can be hidden for empty sections. Values are always escaped, and the result is shown inside `<iframe sandbox srcdoc>` so template HTML cannot run script in the app origin. This matters because user-authored templates (Studio, M4) will be untrusted.
