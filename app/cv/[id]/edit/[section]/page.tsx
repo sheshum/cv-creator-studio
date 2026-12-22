@@ -6,11 +6,9 @@ import { getTemplateMeta } from "@/lib/templates/load";
 
 export default function EditPage(props: PageProps<"/cv/[id]/edit/[section]">) {
   return (
-    <main className="mx-auto w-full max-w-2xl px-6 py-12">
-      <Suspense fallback={<p>Loading…</p>}>
-        <Editor params={props.params} />
-      </Suspense>
-    </main>
+    <Suspense fallback={<p>Loading…</p>}>
+      <Editor params={props.params} />
+    </Suspense>
   );
 }
 
@@ -19,19 +17,16 @@ async function Editor({ params }: { params: PageProps<"/cv/[id]/edit/[section]">
   const cv = await getCv(id);
   if (!cv) notFound();
   const meta = await getTemplateMeta(cv.templateSlug);
-  const section = meta?.sections.find((s) => s.id === sectionId);
-  if (!meta || !section) notFound();
+  const index = meta?.sections.findIndex((s) => s.id === sectionId) ?? -1;
+  if (!meta || index < 0) notFound();
 
   return (
-    <>
-      <SectionForm
-        key={`${cv.id}:${section.id}`}
-        steps={[
-          { target: "templates", label: "1. Template" },
-          ...meta.sections.map((s, i) => ({ target: s.id, label: `${i + 2}. ${s.title}` })),
-          { target: "preview", label: `${meta.sections.length + 2}. Preview` },
-        ]}
-        cvId={cv.id} section={section} initial={cv.data[section.id]} />
-    </>
+    <SectionForm
+      key={`${cv.id}:${sectionId}`}
+      backHref={index === 0 ? "/templates" : `/cv/${cv.id}/edit/${meta.sections[index - 1].id}`}
+      cvId={cv.id}
+      section={meta.sections[index]}
+      initial={cv.data[sectionId]}
+    />
   );
 }

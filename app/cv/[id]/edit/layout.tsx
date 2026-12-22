@@ -1,0 +1,41 @@
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { StepNav } from "@/components/step-nav";
+import { UnsavedChangesProvider } from "@/components/unsaved-changes";
+import { getCv } from "@/lib/cv";
+import { getTemplateMeta } from "@/lib/templates/load";
+
+export default function EditLayout(props: LayoutProps<"/cv/[id]/edit">) {
+  return (
+    <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-6 py-12">
+      <UnsavedChangesProvider>
+        <Suspense fallback={<p>Loading…</p>}>
+          <Stepper params={props.params} />
+        </Suspense>
+        {props.children}
+      </UnsavedChangesProvider>
+    </main>
+  );
+}
+
+async function Stepper({ params }: { params: LayoutProps<"/cv/[id]/edit">["params"] }) {
+  const { id } = await params;
+  const cv = await getCv(id);
+  if (!cv) notFound();
+  const meta = await getTemplateMeta(cv.templateSlug);
+  if (!meta) notFound();
+
+  return (
+    <StepNav
+      steps={[
+        { target: "templates", label: "1. Template", href: "/templates" },
+        ...meta.sections.map((s, i) => ({
+          target: s.id,
+          label: `${i + 2}. ${s.title}`,
+          href: `/cv/${cv.id}/edit/${s.id}`,
+        })),
+        { target: "preview", label: `${meta.sections.length + 2}. Preview`, href: `/cv/${cv.id}/preview` },
+      ]}
+    />
+  );
+}

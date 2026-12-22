@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { saveSection } from "@/lib/actions";
+import { GuardedLink, useMarkDirty } from "./unsaved-changes";
 import type { FieldMeta, SectionEntry, SectionMeta } from "@/lib/templates/types";
 
 const inputClass =
@@ -31,9 +32,9 @@ export function SectionForm({
   cvId,
   section,
   initial,
-  steps,
+  backHref,
 }: {
-  steps: { target: string; label: string }[];
+  backHref: string;
   cvId: string;
   section: SectionMeta;
   initial: SectionEntry | SectionEntry[] | undefined;
@@ -42,24 +43,10 @@ export function SectionForm({
   // Stable keys so removing an entry doesn't shuffle uncontrolled input values.
   const [entries, setEntries] = useState(() => initialEntries.map((e, i) => ({ key: i, value: e })));
   const [nextKey, setNextKey] = useState(initialEntries.length);
+  const markDirty = useMarkDirty();
 
   return (
-    <form action={saveSection} className="flex flex-col gap-6">
-      {/* Step links submit the form so the draft is saved before navigating. */}
-      <nav aria-label="Steps" className="flex flex-wrap gap-2 text-sm">
-        {steps.map((st) => (
-          <button
-            key={st.target}
-            name="intent"
-            value={`goto:${st.target}`}
-            formNoValidate
-            aria-current={st.target === section.id ? "step" : undefined}
-            className={st.target === section.id ? "font-semibold underline" : "text-zinc-500"}
-          >
-            {st.label}
-          </button>
-        ))}
-      </nav>
+    <form action={saveSection} onChange={markDirty} className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold">{section.title}</h1>
       <input type="hidden" name="cvId" value={cvId} />
       <input type="hidden" name="sectionId" value={section.id} />
@@ -78,7 +65,10 @@ export function SectionForm({
               {entries.length > 1 && (
                 <button
                   type="button"
-                  onClick={() => setEntries(entries.filter((e) => e.key !== entry.key))}
+                  onClick={() => {
+                    setEntries(entries.filter((e) => e.key !== entry.key));
+                    markDirty();
+                  }}
                   className="self-end text-sm text-red-600"
                 >
                   Remove
@@ -91,6 +81,7 @@ export function SectionForm({
             onClick={() => {
               setEntries([...entries, { key: nextKey, value: {} }]);
               setNextKey(nextKey + 1);
+              markDirty();
             }}
             className="self-start text-sm font-medium underline"
           >
@@ -104,9 +95,9 @@ export function SectionForm({
       )}
 
       <div className="flex items-center justify-between gap-2">
-        <button name="intent" value="back" formNoValidate className="rounded-full border border-zinc-300 px-5 py-2 text-sm dark:border-zinc-700">
+        <GuardedLink href={backHref} className="rounded-full border border-zinc-300 px-5 py-2 text-sm dark:border-zinc-700">
           Back
-        </button>
+        </GuardedLink>
         {section.skippable && (
           <button name="intent" value="skip" formNoValidate className="cursor-pointer rounded-full border border-zinc-300 px-5 py-2 text-sm dark:border-zinc-700">
             Skip
