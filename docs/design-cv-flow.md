@@ -8,7 +8,7 @@ Route-based wizard. Each step is a real URL so refresh/back work and no client-o
 |---|---|---|
 | 1. Template | `/templates` | Gallery of templates (from `templates/*/meta.json`). Picking one runs a server action that creates a draft CV row and redirects. |
 | 2. Fill in | `/cv/[id]/edit/[section]` | One page per section (Personal, Summary, Experience, Education, Skills). Stepper on top, Back/Next at the bottom. Saving a step persists to Postgres. Repeatable sections (experience, education) allow add/remove entries. |
-| 3. Preview | `/cv/[id]/preview` | CV rendered from template + data, shown in a sandboxed iframe. "Download" = print-to-PDF via a print-styled page (`/cv/[id]/print`) in M1; server-side PDF can come later. |
+| 3. Preview | `/cv/[id]/preview` | CV rendered from template + data, shown in a sandboxed iframe. "Download" fetches a server-side PDF from `/cv/[id]/pdf` (headless Chromium via playwright-core, no header/footer). |
 
 No accounts in M1. A CV is addressed by its unguessable UUID in the URL (capability link). Whoever has the link can edit. This is replaced by ownership once accounts land (M3).
 
@@ -66,5 +66,5 @@ A `templates` table is **not** added in M1; it is added when Studio introduces u
 2. **Built-in templates on disk, not in the DB** for M1.
 3. **JSONB for CV content** instead of normalized tables.
 4. **Capability-URL access** instead of any auth in M1.
-5. **Print-to-PDF** for download in M1, no headless-browser dependency.
+5. **Server-side PDF** via headless Chromium (playwright-core), so the download is a real file with no browser-added header/footer.
 6. **Local Postgres via `docker-compose.yml`**, `DATABASE_URL` in `.env.local`.

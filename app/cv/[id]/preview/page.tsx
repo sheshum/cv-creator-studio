@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { PrintButton } from "@/components/print-button";
+import { DownloadPdfButton } from "@/components/download-pdf-button";
 import { getCv } from "@/lib/cv";
 import { getTemplateMeta } from "@/lib/templates/load";
 
@@ -32,17 +32,17 @@ async function Preview({ params }: { params: PageProps<"/cv/[id]/preview">["para
               Back to editing
             </Link>
           )}
-          <PrintButton frameId="cv-frame" />
+          <DownloadPdfButton href={`/cv/${cv.id}/pdf`} />
         </div>
       </div>
       <p className="mb-4 text-sm text-zinc-500">
-        Bookmark this page&apos;s link to come back to your CV. In the print dialog choose &quot;Save as PDF&quot;.
+        Bookmark this page&apos;s link to come back to your CV.
       </p>
       {/* sandbox without allow-scripts: template HTML can never run script. */}
       <iframe
         id="cv-frame"
         src={`/cv/${cv.id}/render`}
-        sandbox="allow-same-origin allow-modals"
+        sandbox="allow-same-origin"
         title="CV preview"
         className="h-[1100px] w-full rounded-md border border-zinc-300 bg-white"
       />
