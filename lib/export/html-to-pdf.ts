@@ -2,7 +2,7 @@ import "server-only";
 import { chromium } from "playwright-core";
 
 /** Renders an HTML document to an A4 PDF with no header or footer. */
-export async function htmlToPdf(html: string): Promise<Uint8Array> {
+export async function htmlToPdf(html: string): Promise<Uint8Array<ArrayBuffer>> {
   const browser = await chromium.launch({
     // Set CHROMIUM_PATH to use a system Chromium instead of Playwright's own download.
     executablePath: process.env.CHROMIUM_PATH || undefined,
