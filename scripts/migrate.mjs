@@ -1,4 +1,5 @@
-// Applies db/migrations/*.sql in order. Usage: pnpm db:migrate (needs DATABASE_URL).
+// Applies db/migrations/*.sql in order. Usage: pnpm db:migrate (needs DATABASE_URL, read from .env or the environment).
+import "dotenv/config";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import pg from "pg";
