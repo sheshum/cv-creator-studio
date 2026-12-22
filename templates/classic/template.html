@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <title>{{#personal}}{{fullName}}{{/personal}} - CV</title>
 <style>
-  /* Zero page margin removes the browser-added date header and URL footer when printing. */
-  @page { size: A4; margin: 0; }
+  @page { size: A4; margin: 16mm; }
   * { box-sizing: border-box; }
   body { font-family: Georgia, "Times New Roman", serif; color: #1a1a1a; margin: 0; padding: 32px; line-height: 1.45; font-size: 14px; }
   .cv { max-width: 780px; margin: 0 auto; }
@@ -18,7 +17,6 @@
   .item-head { display: flex; justify-content: space-between; gap: 12px; font-weight: bold; }
   .item-head .dates { font-weight: normal; color: #555; white-space: nowrap; }
   .sub { color: #444; font-style: italic; }
-  @media print { body { padding: 16mm; } }
   .multiline { white-space: pre-line; margin: 4px 0 0; }
 </style>
 </head>
