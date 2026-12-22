@@ -31,7 +31,9 @@ export function SectionForm({
   cvId,
   section,
   initial,
+  steps,
 }: {
+  steps: { target: string; label: string }[];
   cvId: string;
   section: SectionMeta;
   initial: SectionEntry | SectionEntry[] | undefined;
@@ -43,6 +45,22 @@ export function SectionForm({
 
   return (
     <form action={saveSection} className="flex flex-col gap-6">
+      {/* Step links submit the form so the draft is saved before navigating. */}
+      <nav aria-label="Steps" className="flex flex-wrap gap-2 text-sm">
+        {steps.map((st) => (
+          <button
+            key={st.target}
+            name="intent"
+            value={`goto:${st.target}`}
+            formNoValidate
+            aria-current={st.target === section.id ? "step" : undefined}
+            className={st.target === section.id ? "font-semibold underline" : "text-zinc-500"}
+          >
+            {st.label}
+          </button>
+        ))}
+      </nav>
+      <h1 className="text-2xl font-semibold">{section.title}</h1>
       <input type="hidden" name="cvId" value={cvId} />
       <input type="hidden" name="sectionId" value={section.id} />
 
