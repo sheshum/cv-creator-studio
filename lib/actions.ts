@@ -14,7 +14,7 @@ const startSchema = z.object({ template: z.string() });
 const saveSchema = z.object({
   cvId: z.uuid(),
   sectionId: z.string(),
-  intent: z.enum(["back", "next", "skip"]).default("next"),
+  intent: z.union([z.enum(["back", "next"]), z.string().regex(/^goto:[\w-]+$/)]).default("next"),
   count: z.coerce.number().int().min(0).max(MAX_ENTRIES).catch(0),
 });
 
@@ -60,6 +60,13 @@ export async function saveSection(formData: FormData) {
   }
   await persistSection(cv.id, section.id, value);
 
+  if (intent.startsWith("goto:")) {
+    const target = intent.slice("goto:".length);
+    if (target === "templates") redirect("/templates");
+    if (target === "preview") redirect(`/cv/${cv.id}/preview`);
+    if (!meta.sections.some((s) => s.id === target)) throw new Error("Unknown section");
+    redirect(`/cv/${cv.id}/edit/${target}`);
+  }
   if (intent === "back") {
     redirect(index === 0 ? "/templates" : `/cv/${cv.id}/edit/${meta.sections[index - 1].id}`);
   }
