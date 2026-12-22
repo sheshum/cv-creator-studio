@@ -1,13 +1,10 @@
-import { getCv } from "@/lib/cv";
-import { getTemplateHtml } from "@/lib/templates/load";
-import { renderTemplate } from "@/lib/templates/render";
+import { renderCvHtml } from "@/lib/cv-render";
 
 export async function GET(_req: Request, ctx: RouteContext<"/cv/[id]/render">) {
   const { id } = await ctx.params;
-  const cv = await getCv(id);
-  const html = cv && (await getTemplateHtml(cv.templateSlug));
-  if (!cv || !html) return new Response("Not found", { status: 404 });
-  return new Response(renderTemplate(html, cv.data), {
+  const rendered = await renderCvHtml(id);
+  if (!rendered) return new Response("Not found", { status: 404 });
+  return new Response(rendered.html, {
     headers: {
       "content-type": "text/html; charset=utf-8",
       // The rendered CV is a static document: no scripts, no network.

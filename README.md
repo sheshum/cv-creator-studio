@@ -40,3 +40,15 @@ pnpm dev
 ```
 
 See `docs/design-cv-flow.md` for the flow, template format and schema. Templates live in `templates/<slug>/` (`meta.json` + `template.html`).
+
+### PDF export
+
+"Download PDF" renders the CV with headless Chromium (`playwright-core`, which ships no browser). Install one before using it:
+
+```bash
+pnpm exec playwright-core install chromium
+```
+
+Or set `CHROMIUM_PATH` in `.env.local` to an existing Chromium/Chrome binary. Without either, `/cv/[id]/pdf` responds with a 500 that says so.
+
+In containers or when running as root, Chromium's sandbox cannot start; set `CHROMIUM_NO_SANDBOX=1` (only for trusted deployments). The same Chromium requirement applies to any separate worker that renders PDFs.
