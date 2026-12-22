@@ -13,6 +13,8 @@ export const sectionMetaSchema = z.object({
   title: z.string().min(1),
   /** Repeatable sections hold an array of entries; others hold one object. */
   repeatable: z.boolean(),
+  /** Skippable sections may be left out of the CV; the user gets a "Skip" button. */
+  skippable: z.boolean().default(false),
   fields: z.array(fieldMetaSchema).min(1),
 });
 

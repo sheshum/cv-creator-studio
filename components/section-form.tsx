@@ -85,11 +85,16 @@ export function SectionForm({
         ))
       )}
 
-      <div className="flex justify-between">
-        <button name="intent" value="back" formNoValidate className="rounded-full border border-zinc-300 px-5 py-2 text-sm dark:border-zinc-700">
+      <div className="flex items-center justify-between gap-2">
+        <button name="intent" value="back" formNoValidate className="cursor-pointer rounded-full border border-zinc-300 px-5 py-2 text-sm dark:border-zinc-700">
           Back
         </button>
-        <button name="intent" value="next" className="rounded-full bg-foreground px-5 py-2 text-sm text-background">
+        {section.skippable && (
+          <button name="intent" value="skip" formNoValidate className="cursor-pointer rounded-full border border-zinc-300 px-5 py-2 text-sm dark:border-zinc-700">
+            Skip
+          </button>
+        )}
+        <button name="intent" value="next" className="rounded-full cursor-pointer bg-foreground px-5 py-2 text-sm text-background">
           Next
         </button>
       </div>
