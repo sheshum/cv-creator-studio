@@ -1,4 +1,4 @@
-import { renderCvHtml } from "@/lib/export/cv";
+import { renderCvHtml } from "@/lib/cv-render";
 
 export async function GET(_req: Request, ctx: RouteContext<"/cv/[id]/render">) {
   const { id } = await ctx.params;
