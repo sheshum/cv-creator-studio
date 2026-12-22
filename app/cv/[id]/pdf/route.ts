@@ -1,8 +1,6 @@
 import { exportCvPdf } from "@/lib/export/cv";
 import { PdfRenderError } from "@/lib/export/html-to-pdf";
 
-export const runtime = "nodejs";
-
 export async function GET(_req: Request, ctx: RouteContext<"/cv/[id]/pdf">) {
   const { id } = await ctx.params;
   try {

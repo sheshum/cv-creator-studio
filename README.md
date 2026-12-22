@@ -50,3 +50,5 @@ pnpm exec playwright-core install chromium
 ```
 
 Or set `CHROMIUM_PATH` in `.env.local` to an existing Chromium/Chrome binary. Without either, `/cv/[id]/pdf` responds with a 500 that says so.
+
+In containers or when running as root, Chromium's sandbox cannot start; set `CHROMIUM_NO_SANDBOX=1` (only for trusted deployments). The same Chromium requirement applies to any separate worker that renders PDFs.

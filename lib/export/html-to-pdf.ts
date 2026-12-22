@@ -13,6 +13,8 @@ function getBrowser() {
     .launch({
       // Set CHROMIUM_PATH to use a system Chromium instead of Playwright's own download.
       executablePath: process.env.CHROMIUM_PATH || undefined,
+      // Chromium's sandbox can't start as root or in many containers; opt out explicitly.
+      args: process.env.CHROMIUM_NO_SANDBOX === "1" ? ["--no-sandbox"] : [],
     })
     .then((browser) => {
       browser.on("disconnected", () => {
@@ -22,8 +24,10 @@ function getBrowser() {
     })
     .catch((cause) => {
       browserPromise = null;
+      console.error("Chromium launch failed", cause);
+      const reason = cause instanceof Error ? cause.message.split("\n")[0] : String(cause);
       throw new PdfRenderError(
-        "Could not start Chromium for PDF export. Install it with `pnpm exec playwright-core install chromium` or set CHROMIUM_PATH.",
+        `Could not start Chromium for PDF export (${reason}). If it is not installed, run \`pnpm exec playwright-core install chromium\` or set CHROMIUM_PATH; in containers or as root, set CHROMIUM_NO_SANDBOX=1.`,
         { cause },
       );
     });
