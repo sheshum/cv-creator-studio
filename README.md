@@ -48,6 +48,7 @@ See `docs/design-cv-flow.md` for the flow, template format and schema. Templates
 ```bash
 pnpm exec playwright-core install chromium
 ```
+To install in `node_modules/playwright-core/.local-browsers`, set `PLAYWRIGHT_BROWSERS_PATH=0`
 
 Or set `CHROMIUM_PATH` in `.env.local` to an existing Chromium/Chrome binary. Without either, `/cv/[id]/pdf` responds with a 500 that says so.
 
