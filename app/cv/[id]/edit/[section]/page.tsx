@@ -40,7 +40,7 @@ async function Editor({ params }: { params: PageProps<"/cv/[id]/edit/[section]">
         <Link href={`/cv/${cv.id}/preview`} className="text-zinc-500">{meta.sections.length + 2}. Preview</Link>
       </nav>
       <h1 className="mb-6 text-2xl font-semibold">{section.title}</h1>
-      <SectionForm cvId={cv.id} section={section} initial={cv.data[section.id]} />
+      <SectionForm key={`${cv.id}:${section.id}`} cvId={cv.id} section={section} initial={cv.data[section.id]} />
     </>
   );
 }
