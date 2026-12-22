@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { DownloadPdfButton } from "@/components/download-pdf-button";
 import { getCv } from "@/lib/cv";
 import { getTemplateMeta } from "@/lib/templates/load";
 
@@ -32,7 +31,13 @@ async function Preview({ params }: { params: PageProps<"/cv/[id]/preview">["para
               Back to editing
             </Link>
           )}
-          <DownloadPdfButton href={`/cv/${cv.id}/pdf`} />
+          <a
+            href={`/cv/${cv.id}/pdf`}
+            download
+            className="rounded-full bg-foreground px-5 py-2 text-sm text-background"
+          >
+            Download PDF
+          </a>
         </div>
       </div>
       <p className="mb-4 text-sm text-zinc-500">
