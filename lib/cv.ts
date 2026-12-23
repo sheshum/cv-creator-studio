@@ -9,7 +9,6 @@ export interface Cv {
   templateVersion: number;
   title: string;
   content: CvContent;
-  updatedAt: Date;
 }
 
 const cvIdSchema = z.uuid();
@@ -20,7 +19,6 @@ interface Row {
   template_version: number;
   title: string;
   content: CvContent;
-  updated_at: Date;
 }
 
 const toCv = (r: Row): Cv => ({
@@ -29,7 +27,6 @@ const toCv = (r: Row): Cv => ({
   templateVersion: r.template_version,
   title: r.title,
   content: r.content,
-  updatedAt: r.updated_at,
 });
 
 export async function createCv(templateSlug: string, templateVersion: number): Promise<Cv> {

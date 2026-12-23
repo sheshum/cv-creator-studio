@@ -6,7 +6,7 @@
 |---|---|---|
 | 1. Template | `/templates` | Gallery of templates (from `templates/*/meta.json`). Picking one runs a server action that creates a draft CV row and redirects. |
 | 2. Fill in | `/cv/[id]/edit` | One editor: Personal Info first (mandatory), then sections the user adds by type, each with one or more entries. A live preview beside the form redraws as the user types. A section is saved with its Save button, or when the user leaves it. |
-| 3. Preview | `/cv/[id]/preview` | CV rendered from template + content, shown in a sandboxed iframe. "Download" fetches a server-side PDF from `/cv/[id]/pdf` (headless Chromium via playwright-core, no header/footer). |
+| 3. Download | `/cv/[id]/pdf` | The editor's **Download PDF** button saves the open section, then fetches a server-side PDF (headless Chromium via playwright-core, no header/footer). There is no separate preview page. |
 
 No accounts in M1. A CV is addressed by its unguessable UUID in the URL (capability link). Whoever has the link can edit. This is replaced by ownership once accounts land (M3).
 

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { addCvSection, removeCvSection, saveCvSection, savePersonalInfo, type SaveResult } from "@/lib/actions";
 import { PERSONAL_INFO, SECTIONS, SECTION_TYPES, type SectionType } from "@/lib/sections/catalog";
@@ -14,6 +13,7 @@ import {
   type Entry,
 } from "@/lib/sections/content";
 import { primaryButton, secondaryButton } from "./buttons";
+import { downloadPdf } from "./download-pdf";
 import { Fields } from "./fields";
 import { LivePreview } from "./live-preview";
 import { SectionPanel } from "./section-panel";
@@ -35,7 +35,6 @@ function isDirty(panel: Panel, draft: CvContent, saved: CvContent): boolean {
 }
 
 export function CvEditor({ cvId, templateHtml, initial }: { cvId: string; templateHtml: string; initial: CvContent }) {
-  const router = useRouter();
   // `draft` is what is on screen and in the preview; `saved` is what the database has.
   const [draft, setDraft] = useState(initial);
   const [saved, setSaved] = useState(initial);
@@ -43,6 +42,8 @@ export function CvEditor({ cvId, templateHtml, initial }: { cvId: string; templa
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [showPreview, setShowPreview] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState("");
 
   const panels: Panel[] = ["personal", ...draft.sections.map((s) => s.type)];
   const unsaved = panels.some((p) => isDirty(p, draft, saved));
@@ -119,9 +120,18 @@ export function CvEditor({ cvId, templateHtml, initial }: { cvId: string; templa
     setOpen((o) => (o === type ? null : o));
   }
 
-  async function finish() {
+  async function download() {
+    setDownloadError("");
+    // The PDF is made from what is saved, so save the open section first.
     if (open && !(await save(open))) return;
-    router.push(`/cv/${cvId}/preview`);
+    setDownloading(true);
+    try {
+      await downloadPdf(cvId);
+    } catch (e) {
+      setDownloadError((e as Error).message);
+    } finally {
+      setDownloading(false);
+    }
   }
 
   function panelBody(panel: Panel) {
@@ -183,11 +193,18 @@ export function CvEditor({ cvId, templateHtml, initial }: { cvId: string; templa
           <button type="button" onClick={() => setShowPreview(!showPreview)} className={`${secondaryButton} lg:hidden`}>
             {showPreview ? "Show form" : "Show preview"}
           </button>
-          <button type="button" onClick={finish} disabled={busy || !hasName} className={primaryButton}>
-            Preview and download
+          <button type="button" onClick={download} disabled={busy || downloading || !hasName} className={primaryButton}>
+            {downloading ? "Preparing PDF…" : "Download PDF"}
           </button>
         </div>
       </div>
+
+      {downloadError && (
+        <p role="alert" className="mb-4 text-sm text-red-600">
+          {downloadError}
+        </p>
+      )}
+      <p className="mb-4 text-sm text-zinc-500">Bookmark this page&apos;s link to come back to your CV.</p>
 
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
         <div className={`min-w-0 flex-col gap-4 lg:flex ${showPreview ? "hidden" : "flex"}`}>
