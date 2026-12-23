@@ -41,6 +41,8 @@ pnpm dev
 
 See `docs/design-cv-flow.md` for the flow, template format and schema. Templates are JSON files, `templates/<slug>.json`.
 
+Important technical decisions, and how to record a new one, are in [`docs/adr`](docs/adr/README.md).
+
 ### PDF export
 
 "Download PDF" renders the CV with headless Chromium (`playwright-core`, which ships no browser). Install one before using it:

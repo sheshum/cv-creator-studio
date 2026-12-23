@@ -36,3 +36,7 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+## Architecture decisions
+
+Important decisions are recorded in `docs/adr/`. Before changing storage, access, PDF export, templates or another part of the architecture, read the relevant records there. If your change makes or reverses a decision that meets the criteria in `docs/adr/README.md`, add an ADR in the same pull request, following the steps in that file. Only record reasons that were actually given or that you can verify; say so when the reasoning is unknown.
