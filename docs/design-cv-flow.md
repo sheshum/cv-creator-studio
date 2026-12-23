@@ -4,7 +4,7 @@
 
 | Step | Route | What happens |
 |---|---|---|
-| 1. Template | `/templates` | Gallery of templates (from `templates/*/meta.json`). Picking one runs a server action that creates a draft CV row and redirects. |
+| 1. Template | `/templates` | Gallery of templates (from `templates/*.json`, filterable by tag). Picking one runs a server action that creates a draft CV row and redirects. |
 | 2. Fill in | `/cv/[id]/edit` | One editor: Personal Info first (mandatory), then sections the user adds by type, each with one or more entries. A live preview beside the form redraws as the user types. A section is saved with its Save button, or when the user leaves it. |
 | 3. Download | `/cv/[id]/pdf` | The editor's **Download PDF** button saves the open section, then fetches a server-side PDF (headless Chromium via playwright-core, no header/footer). There is no separate preview page. |
 
@@ -12,17 +12,27 @@ No accounts in M1. A CV is addressed by its unguessable UUID in the URL (capabil
 
 ## 2. Sections and templates
 
-The app owns the section types and their fields (`lib/sections/catalog.ts`). Templates own layout and styling only:
+The app owns the section types and their fields (`lib/sections/catalog.ts`). A template is one file, `templates/<slug>.json`, and only decides how a CV looks:
 
+```json
+{
+  "schemaVersion": 1,
+  "name": "Modern",
+  "description": "…",
+  "version": 1,
+  "tags": ["two-column"],
+  "theme": { "font": "sans", "fontSize": 14, "textColor": "#1a1a1a", "accentColor": "#1d4ed8" },
+  "layout": { "type": "sidebar-left", "sidebar": ["skills"] },
+  "sectionTitle": { "uppercase": true, "weight": "bold", "color": "accent", "background": "none", "divider": "text-width" },
+  "sections": { "skills": { "display": "bullets", "title": { "text": "Tools", "show": true } } }
+}
 ```
-templates/<slug>/
-  meta.json      # slug, name, description, version
-  template.html  # HTML with {{placeholders}}, includes its own <style>
-```
 
-`lib/templates/render.ts` runs both in the browser (live preview) and on the server (PDF). A template gets `personal` and `sections`, the latter in the user's order, each keyed by type (`{{#sections}}{{#experience}}{{#entries}}…`). Sections with nothing filled in are left out. Values are always escaped, and the result is shown inside `<iframe sandbox>` so template HTML cannot run script in the app origin.
+Only `schemaVersion`, `name`, `description` and `version` are required. The allowed values and defaults are in `lib/templates/types.ts`; unknown keys and values are rejected, and an invalid template is logged and left out of the gallery.
 
-This template format is temporary: templates are due to become JSON files.
+`lib/templates/render.ts` builds the HTML from the app's own Mustache views and stylesheet (`lib/templates/views.ts`), both in the browser (live preview) and on the server (PDF). Sections keep the user's order within their column, and those with nothing filled in are left out. Values are always escaped, templates can't add HTML or CSS, and the result is shown inside `<iframe sandbox>`.
+
+`schemaVersion` is the version of the file format: when it changes, an upgrade step in `types.ts` converts older files as they load. `version` is the revision of one design.
 
 ## 3. Data and storage
 

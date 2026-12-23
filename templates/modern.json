@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "name": "Modern",
+  "description": "A sidebar for skills and education beside your experience.",
+  "version": 1,
+  "tags": ["two-column", "sans-serif", "color"],
+  "theme": { "font": "sans", "accentColor": "#1d4ed8" },
+  "layout": { "type": "sidebar-left", "sidebar": ["skills", "education"] },
+  "sectionTitle": { "color": "accent", "divider": "text-width" },
+  "sections": {
+    "skills": { "display": "bullets", "title": { "divider": "none", "background": "#e5edff" } },
+    "education": { "title": { "divider": "none", "background": "#e5edff" } },
+    "summary": { "title": { "text": "Profile" } },
+    "experience": { "display": "dates-left" }
+  }
+}

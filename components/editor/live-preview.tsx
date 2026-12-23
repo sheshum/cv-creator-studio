@@ -3,18 +3,19 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CvContent } from "@/lib/sections/content";
 import { renderCv } from "@/lib/templates/render";
+import type { Template } from "@/lib/templates/types";
 
 /** A4 at 96 dpi. The page is laid out at this width, then scaled to fit. */
 const PAGE_WIDTH = 794;
 const PAGE_HEIGHT = 1123;
 const DELAY_MS = 150;
 
-export function LivePreview({ templateHtml, content }: { templateHtml: string; content: CvContent }) {
+export function LivePreview({ template, content }: { template: Template; content: CvContent }) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [scale, setScale] = useState(1);
   const [height, setHeight] = useState(PAGE_HEIGHT);
-  const html = useMemo(() => renderCv(templateHtml, content), [templateHtml, content]);
+  const html = useMemo(() => renderCv(template, content), [template, content]);
   // The frame loads once; later changes swap its body so it doesn't flash or jump.
   const [initialHtml] = useState(html);
   const latest = useRef(html);

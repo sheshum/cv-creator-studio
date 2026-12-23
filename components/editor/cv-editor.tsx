@@ -12,6 +12,7 @@ import {
   type CvContent,
   type Entry,
 } from "@/lib/sections/content";
+import type { Template } from "@/lib/templates/types";
 import { primaryButton, secondaryButton } from "./buttons";
 import { downloadPdf } from "./download-pdf";
 import { Fields } from "./fields";
@@ -34,7 +35,7 @@ function isDirty(panel: Panel, draft: CvContent, saved: CvContent): boolean {
   return view(draft) !== view(saved);
 }
 
-export function CvEditor({ cvId, templateHtml, initial }: { cvId: string; templateHtml: string; initial: CvContent }) {
+export function CvEditor({ cvId, template, initial }: { cvId: string; template: Template; initial: CvContent }) {
   // `draft` is what is on screen and in the preview; `saved` is what the database has.
   const [draft, setDraft] = useState(initial);
   const [saved, setSaved] = useState(initial);
@@ -246,7 +247,7 @@ export function CvEditor({ cvId, templateHtml, initial }: { cvId: string; templa
         </div>
 
         <div className={`min-w-0 lg:sticky lg:top-6 lg:block lg:max-h-[calc(100vh-3rem)] lg:overflow-auto ${showPreview ? "block" : "hidden"}`}>
-          <LivePreview templateHtml={templateHtml} content={draft} />
+          <LivePreview template={template} content={draft} />
         </div>
       </div>
     </>

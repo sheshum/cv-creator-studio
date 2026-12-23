@@ -15,7 +15,7 @@ import {
   type Entry,
 } from "./sections/content";
 import type { SectionType } from "./sections/catalog";
-import { getTemplateMeta } from "./templates/load";
+import { getTemplate } from "./templates/load";
 
 export type SaveResult = { ok: true; content: CvContent } | { ok: false; error: string };
 
@@ -25,9 +25,9 @@ const entriesSchema = z.array(entrySchema).max(MAX_ENTRIES);
 
 export async function startCv(formData: FormData) {
   const { template: slug } = z.object({ template: z.string() }).parse(Object.fromEntries(formData));
-  const meta = await getTemplateMeta(slug);
-  if (!meta) throw new Error("Unknown template");
-  const cv = await createCv(meta.slug, meta.version);
+  const template = await getTemplate(slug);
+  if (!template) throw new Error("Unknown template");
+  const cv = await createCv(template.slug, template.version);
   redirect(`/cv/${cv.id}/edit`);
 }
 

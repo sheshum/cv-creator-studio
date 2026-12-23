@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CvEditor } from "@/components/editor/cv-editor";
 import { getCv } from "@/lib/cv";
-import { getTemplateHtml } from "@/lib/templates/load";
+import { getTemplate } from "@/lib/templates/load";
 
 export default function EditPage(props: PageProps<"/cv/[id]/edit">) {
   return (
@@ -17,8 +17,8 @@ export default function EditPage(props: PageProps<"/cv/[id]/edit">) {
 async function Editor({ params }: { params: PageProps<"/cv/[id]/edit">["params"] }) {
   const { id } = await params;
   const cv = await getCv(id);
-  const templateHtml = cv && (await getTemplateHtml(cv.templateSlug));
-  if (!cv || !templateHtml) notFound();
+  const template = cv && (await getTemplate(cv.templateSlug));
+  if (!cv || !template) notFound();
 
-  return <CvEditor key={cv.id} cvId={cv.id} templateHtml={templateHtml} initial={cv.content} />;
+  return <CvEditor key={cv.id} cvId={cv.id} template={template} initial={cv.content} />;
 }

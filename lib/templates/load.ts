@@ -1,39 +1,25 @@
 import "server-only";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { templateMetaSchema, type TemplateMeta } from "./types";
+import { parseTemplate, type Template } from "./types";
 
 const TEMPLATES_DIR = path.join(process.cwd(), "templates");
 const SLUG = /^[a-z0-9-]+$/;
 
-export async function listTemplates(): Promise<TemplateMeta[]> {
-  const entries = await readdir(TEMPLATES_DIR, { withFileTypes: true });
-  const metas = await Promise.all(
-    entries.filter((e) => e.isDirectory()).map((e) => getTemplateMeta(e.name)),
-  );
-  return metas.filter((m): m is TemplateMeta => m !== null);
+export async function listTemplates(): Promise<Template[]> {
+  const files = (await readdir(TEMPLATES_DIR)).filter((f) => f.endsWith(".json")).sort();
+  const templates = await Promise.all(files.map((f) => getTemplate(f.slice(0, -".json".length))));
+  return templates.filter((t): t is Template => t !== null);
 }
 
-export async function getTemplateMeta(slug: string): Promise<TemplateMeta | null> {
+/** The template, or null if there is none or its file is invalid (the reason is logged). */
+export async function getTemplate(slug: string): Promise<Template | null> {
   if (!SLUG.test(slug)) return null;
   try {
-    const raw = await readFile(path.join(TEMPLATES_DIR, slug, "meta.json"), "utf8");
-    const parsed = templateMetaSchema.safeParse(JSON.parse(raw));
-    if (!parsed.success) {
-      console.error(`Invalid meta.json for template "${slug}":`, parsed.error.message);
-      return null;
-    }
-    return parsed.data;
-  } catch {
-    return null;
-  }
-}
-
-export async function getTemplateHtml(slug: string): Promise<string | null> {
-  if (!SLUG.test(slug)) return null;
-  try {
-    return await readFile(path.join(TEMPLATES_DIR, slug, "template.html"), "utf8");
-  } catch {
+    const raw = await readFile(path.join(TEMPLATES_DIR, `${slug}.json`), "utf8");
+    return parseTemplate(slug, JSON.parse(raw));
+  } catch (error) {
+    console.error(`Could not load template "${slug}"`, error);
     return null;
   }
 }
