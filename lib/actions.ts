@@ -2,77 +2,62 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { createCv, getCv, saveSection as persistSection } from "./cv";
+import { createCv, updateContent } from "./cv";
+import {
+  addSection,
+  ContentError,
+  MAX_ENTRIES,
+  removeSection,
+  sectionTypeSchema,
+  setEntries,
+  setPersonal,
+  type CvContent,
+  type Entry,
+} from "./sections/content";
+import type { SectionType } from "./sections/catalog";
 import { getTemplateMeta } from "./templates/load";
-import type { SectionEntry, SectionMeta } from "./templates/types";
 
-const MAX_LEN = 5000;
-const MAX_ENTRIES = 30;
+export type SaveResult = { ok: true; content: CvContent } | { ok: false; error: string };
 
-const startSchema = z.object({ template: z.string() });
-
-const saveSchema = z.object({
-  cvId: z.uuid(),
-  sectionId: z.string(),
-  intent: z.union([z.enum(["back", "next"]), z.string().regex(/^goto:[\w-]+$/)]).default("next"),
-  count: z.coerce.number().int().min(0).max(MAX_ENTRIES).catch(0),
-});
+const cvIdSchema = z.uuid();
+const entrySchema = z.record(z.string(), z.string());
+const entriesSchema = z.array(entrySchema).max(MAX_ENTRIES);
 
 export async function startCv(formData: FormData) {
-  const { template: slug } = startSchema.parse(Object.fromEntries(formData));
+  const { template: slug } = z.object({ template: z.string() }).parse(Object.fromEntries(formData));
   const meta = await getTemplateMeta(slug);
   if (!meta) throw new Error("Unknown template");
   const cv = await createCv(meta.slug, meta.version);
-  redirect(`/cv/${cv.id}/edit/${meta.sections[0].id}`);
+  redirect(`/cv/${cv.id}/edit`);
 }
 
-function readEntry(formData: FormData, section: SectionMeta, prefix: string): SectionEntry {
-  const entry: SectionEntry = {};
-  for (const f of section.fields) {
-    entry[f.id] = String(formData.get(`${prefix}${f.id}`) ?? "").trim().slice(0, MAX_LEN);
+/** Applies a change and reports problems the person can fix; anything else is thrown. */
+async function save(cvId: string, change: (content: CvContent) => CvContent): Promise<SaveResult> {
+  try {
+    return { ok: true, content: await updateContent(cvIdSchema.parse(cvId), change) };
+  } catch (e) {
+    if (e instanceof ContentError) return { ok: false, error: e.message };
+    throw e;
   }
-  return entry;
 }
 
-export async function saveSection(formData: FormData) {
-  const { cvId, sectionId, intent, count } = saveSchema.parse(Object.fromEntries(formData));
+export async function savePersonalInfo(cvId: string, entry: Entry) {
+  const value = entrySchema.parse(entry);
+  return save(cvId, (content) => setPersonal(content, value));
+}
 
-  const cv = await getCv(cvId);
-  if (!cv) throw new Error("CV not found");
-  const meta = await getTemplateMeta(cv.templateSlug);
-  const index = meta?.sections.findIndex((s) => s.id === sectionId) ?? -1;
-  if (!meta || index < 0) throw new Error("Unknown section");
-  const section = meta.sections[index];
+export async function addCvSection(cvId: string, type: SectionType) {
+  const value = sectionTypeSchema.parse(type);
+  return save(cvId, (content) => addSection(content, value));
+}
 
-  // Only fields declared in the template's meta.json are ever stored.
-  const skipped = intent === "skip";
-  if (skipped && !section.skippable) throw new Error("Section is not skippable");
-  let value: SectionEntry | SectionEntry[];
-  if (skipped) {
-    // Skipping clears any earlier input so the section is left out of the CV.
-    value = section.repeatable ? [] : {};
-  } else if (section.repeatable) {
-    value = Array.from({ length: count }, (_, i) => readEntry(formData, section, `e.${i}.`)).filter((e) =>
-      Object.values(e).some(Boolean),
-    );
-  } else {
-    value = readEntry(formData, section, "f.");
-  }
-  await persistSection(cv.id, section.id, value);
+export async function saveCvSection(cvId: string, type: SectionType, entries: Entry[]) {
+  const value = sectionTypeSchema.parse(type);
+  const list = entriesSchema.parse(entries);
+  return save(cvId, (content) => setEntries(content, value, list));
+}
 
-  if (intent.startsWith("goto:")) {
-    const target = intent.slice("goto:".length);
-    if (target === "templates") redirect("/templates");
-    if (target === "preview") redirect(`/cv/${cv.id}/preview`);
-    if (!meta.sections.some((s) => s.id === target)) throw new Error("Unknown section");
-    redirect(`/cv/${cv.id}/edit/${target}`);
-  }
-  if (intent === "back") {
-    redirect(index === 0 ? "/templates" : `/cv/${cv.id}/edit/${meta.sections[index - 1].id}`);
-  }
-  redirect(
-    index === meta.sections.length - 1
-      ? `/cv/${cv.id}/preview`
-      : `/cv/${cv.id}/edit/${meta.sections[index + 1].id}`,
-  );
+export async function removeCvSection(cvId: string, type: SectionType) {
+  const value = sectionTypeSchema.parse(type);
+  return save(cvId, (content) => removeSection(content, value));
 }

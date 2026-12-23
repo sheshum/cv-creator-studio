@@ -1,17 +1,18 @@
+/** Turns CV content into the template's HTML. Runs on the server (PDF) and in the browser (live preview). */
 import Mustache from "mustache";
-
-const isEmpty = (v: unknown): boolean =>
-  v == null ||
-  (typeof v === "string" && v.trim() === "") ||
-  (Array.isArray(v) && v.every(isEmpty)) ||
-  (typeof v === "object" && !Array.isArray(v) && Object.values(v as object).every(isEmpty));
+import { SECTIONS } from "../sections/catalog";
+import { normalizeEntries, type CvContent } from "../sections/content";
 
 /**
- * Renders a template with Mustache (logic-less, values HTML-escaped by default).
- * Besides the CV data, templates get `has.<section>` flags so a heading can be
- * shown only when a section has content: {{#has.experience}}<h2>…{{/has.experience}}
+ * Templates are Mustache (logic-less, values HTML-escaped). They get `personal`
+ * and `sections`, the latter in the user's order, each item keyed by its type:
+ * {{#sections}}{{#experience}}{{#entries}}…{{/entries}}{{/experience}}{{/sections}}.
+ * Sections with nothing filled in are left out.
  */
-export function renderTemplate(html: string, data: Record<string, unknown>): string {
-  const has = Object.fromEntries(Object.entries(data).map(([k, v]) => [k, !isEmpty(v)]));
-  return Mustache.render(html, { ...data, has });
+export function renderCv(html: string, content: CvContent): string {
+  const sections = content.sections.flatMap(({ type, entries }) => {
+    const filled = normalizeEntries(SECTIONS[type], entries);
+    return filled.length ? [{ [type]: { entries: filled } }] : [];
+  });
+  return Mustache.render(html, { personal: content.personal, sections });
 }

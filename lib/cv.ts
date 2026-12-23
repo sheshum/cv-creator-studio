@@ -2,15 +2,14 @@ import "server-only";
 import { z } from "zod";
 import { getPool } from "./db";
 import type { CvContent } from "./sections/content";
-import type { CvData } from "./templates/types";
 
 export interface Cv {
   id: string;
   templateSlug: string;
   templateVersion: number;
   title: string;
-  data: CvData;
   content: CvContent;
+  updatedAt: Date;
 }
 
 const cvIdSchema = z.uuid();
@@ -20,8 +19,8 @@ interface Row {
   template_slug: string;
   template_version: number;
   title: string;
-  data: CvData;
   content: CvContent;
+  updated_at: Date;
 }
 
 const toCv = (r: Row): Cv => ({
@@ -29,8 +28,8 @@ const toCv = (r: Row): Cv => ({
   templateSlug: r.template_slug,
   templateVersion: r.template_version,
   title: r.title,
-  data: r.data,
   content: r.content,
+  updatedAt: r.updated_at,
 });
 
 export async function createCv(templateSlug: string, templateVersion: number): Promise<Cv> {
@@ -45,16 +44,6 @@ export async function getCv(id: string): Promise<Cv | null> {
   if (!cvIdSchema.safeParse(id).success) return null;
   const { rows } = await getPool().query<Row>("select * from cvs where id = $1", [id]);
   return rows[0] ? toCv(rows[0]) : null;
-}
-
-/** Replaces one section's data (jsonb_set keeps the other sections untouched). */
-export async function saveSection(id: string, sectionId: string, value: unknown): Promise<void> {
-  await getPool().query(
-    `update cvs
-        set data = jsonb_set(data, array[$2::text], $3::jsonb, true), updated_at = now()
-      where id = $1`,
-    [id, sectionId, JSON.stringify(value)],
-  );
 }
 
 /**

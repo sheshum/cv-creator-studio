@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getCv } from "@/lib/cv";
-import { getTemplateMeta } from "@/lib/templates/load";
 
 export default function PreviewPage(props: PageProps<"/cv/[id]/preview">) {
   return (
@@ -18,19 +17,15 @@ async function Preview({ params }: { params: PageProps<"/cv/[id]/preview">["para
   const { id } = await params;
   const cv = await getCv(id);
   if (!cv) notFound();
-  const meta = await getTemplateMeta(cv.templateSlug);
-  const last = meta?.sections.at(-1)?.id;
 
   return (
     <>
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Preview</h1>
         <div className="flex items-center gap-3">
-          {last && (
-            <Link href={`/cv/${cv.id}/edit/${last}`} className="text-sm underline">
-              Back to editing
-            </Link>
-          )}
+          <Link href={`/cv/${cv.id}/edit`} className="text-sm underline">
+            Back to editing
+          </Link>
           <a
             href={`/cv/${cv.id}/pdf`}
             download
@@ -46,7 +41,8 @@ async function Preview({ params }: { params: PageProps<"/cv/[id]/preview">["para
       {/* sandbox without allow-scripts: template HTML can never run script. */}
       <iframe
         id="cv-frame"
-        src={`/cv/${cv.id}/render`}
+        // The version makes the frame reload after an edit, even if the page was kept alive.
+        src={`/cv/${cv.id}/render?v=${cv.updatedAt.getTime()}`}
         sandbox="allow-same-origin"
         title="CV preview"
         className="h-[1100px] w-full rounded-md border border-zinc-300 bg-white"

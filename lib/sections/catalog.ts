@@ -2,7 +2,13 @@
  * The sections a CV can have. The app owns this list; templates only decide how
  * sections look. Safe to import from client components.
  */
-import type { FieldMeta } from "../templates/types";
+export interface FieldMeta {
+  id: string;
+  label: string;
+  type: "text" | "email" | "tel" | "url" | "textarea";
+  required?: boolean;
+  placeholder?: string;
+}
 
 export interface SectionDefinition {
   title: string;

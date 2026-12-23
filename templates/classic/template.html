@@ -17,6 +17,9 @@
   .item-head { display: flex; justify-content: space-between; gap: 12px; font-weight: bold; }
   .item-head .dates { font-weight: normal; color: #555; white-space: nowrap; }
   .sub { color: #444; font-style: italic; }
+  .skills { list-style: none; margin: 0; padding: 0; }
+  .skills li { display: inline; }
+  .skills li + li::before { content: ", "; }
   .multiline { white-space: pre-line; margin: 4px 0 0; }
 </style>
 </head>
@@ -35,44 +38,46 @@
   </header>
   {{/personal}}
 
-  {{#summary}}{{#text}}
+  {{#sections}}
+  {{#summary}}
   <section>
     <h2>Summary</h2>
-    <p class="multiline">{{text}}</p>
+    {{#entries}}<p class="multiline">{{text}}</p>{{/entries}}
   </section>
-  {{/text}}{{/summary}}
+  {{/summary}}
 
-  {{#has.experience}}
-  <section>
-  <h2>Experience</h2>
   {{#experience}}
+  <section>
+    <h2>Experience</h2>
+    {{#entries}}
     <div class="item">
       <div class="item-head"><span>{{role}}</span><span class="dates">{{start}}{{#end}} – {{end}}{{/end}}</span></div>
       {{#company}}<div class="sub">{{company}}</div>{{/company}}
       {{#description}}<p class="multiline">{{description}}</p>{{/description}}
     </div>
-  {{/experience}}
+    {{/entries}}
   </section>
-  {{/has.experience}}
+  {{/experience}}
 
-  {{#has.education}}
-  <section>
-  <h2>Education</h2>
   {{#education}}
+  <section>
+    <h2>Education</h2>
+    {{#entries}}
     <div class="item">
       <div class="item-head"><span>{{degree}}</span><span class="dates">{{start}}{{#end}} – {{end}}{{/end}}</span></div>
       {{#school}}<div class="sub">{{school}}</div>{{/school}}
     </div>
-  {{/education}}
+    {{/entries}}
   </section>
-  {{/has.education}}
+  {{/education}}
 
-  {{#skills}}{{#list}}
+  {{#skills}}
   <section>
     <h2>Skills</h2>
-    <p>{{list}}</p>
+    <ul class="skills">{{#entries}}<li>{{name}}</li>{{/entries}}</ul>
   </section>
-  {{/list}}{{/skills}}
+  {{/skills}}
+  {{/sections}}
 </div>
 </body>
 </html>
