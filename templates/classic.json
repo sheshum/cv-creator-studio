@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "name": "Classic",
+  "description": "A clean single-column layout that works for most roles.",
+  "version": 3,
+  "tags": ["single-column", "serif"],
+  "theme": { "font": "serif", "accentColor": "#999999" }
+}

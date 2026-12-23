@@ -39,7 +39,7 @@ pnpm db:migrate
 pnpm dev
 ```
 
-See `docs/design-cv-flow.md` for the flow, template format and schema. Templates live in `templates/<slug>/` (`meta.json` + `template.html`).
+See `docs/design-cv-flow.md` for the flow, template format and schema. Templates are JSON files, `templates/<slug>.json`.
 
 ### PDF export
 
