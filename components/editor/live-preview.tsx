@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CvContent } from "@/lib/sections/content";
 import { renderCv } from "@/lib/templates/render";
 import type { Template } from "@/lib/templates/types";
@@ -20,34 +20,43 @@ export function LivePreview({ template, content }: { template: Template; content
   const [initialHtml] = useState(html);
   const latest = useRef(html);
 
-  function paint() {
+  /** Fits the frame to the CV. Does nothing while the preview is hidden. */
+  const measure = useCallback(() => {
+    const body = frame.current?.contentDocument?.body;
+    if (body?.scrollHeight) setHeight(Math.max(PAGE_HEIGHT, body.scrollHeight));
+  }, []);
+
+  const paint = useCallback(() => {
     const doc = frame.current?.contentDocument;
     if (!doc?.body) return;
     doc.body.innerHTML = new DOMParser().parseFromString(latest.current, "text/html").body.innerHTML;
-    setHeight(Math.max(PAGE_HEIGHT, doc.body.scrollHeight));
-  }
+    measure();
+  }, [measure]);
 
   useEffect(() => {
     latest.current = html;
     const timer = setTimeout(paint, DELAY_MS);
     return () => clearTimeout(timer);
-  }, [html]);
+  }, [html, paint]);
 
   useEffect(() => {
     const element = box.current;
     if (!element) return;
     const observer = new ResizeObserver(([entry]) => {
       // Zero while hidden (narrow screens show either the form or the preview).
-      if (entry.contentRect.width) setScale(Math.min(1, entry.contentRect.width / PAGE_WIDTH));
+      if (!entry.contentRect.width) return;
+      setScale(Math.min(1, entry.contentRect.width / PAGE_WIDTH));
+      // The content may have grown while hidden.
+      measure();
     });
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [measure]);
 
   return (
     <div ref={box} className="w-full">
       <div
-        className="mx-auto overflow-hidden rounded-md border border-zinc-300 bg-white"
+        className="mx-auto overflow-hidden bg-white shadow-lg"
         style={{ width: PAGE_WIDTH * scale, height: height * scale }}
       >
         {/* sandbox without allow-scripts: template HTML can never run script. */}
