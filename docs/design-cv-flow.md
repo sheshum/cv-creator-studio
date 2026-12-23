@@ -44,11 +44,8 @@ Built-in templates live in the repo (versioned with code). Users' data lives in 
 
 The order of `sections` is the order on the CV; each type appears at most once. Changes go through the functions in `lib/sections/content.ts`, applied with the row locked. The older `data` column is no longer read. The template version is stored with each CV but the latest template design is always used.
 
-## 4. Choices I'm making (shout if you disagree)
+## 4. Decisions
 
-1. **No ORM.** Plain SQL with the `pg` driver (validation with `zod`, rendering with `mustache`), one SQL migration file and a small migrate script. One small dependency, easy to swap for Drizzle/Prisma later.
-2. **Built-in templates on disk, not in the DB** for M1.
-3. **JSONB for CV content** instead of normalized tables.
-4. **Capability-URL access** instead of any auth in M1.
-5. **Server-side PDF** via headless Chromium (playwright-core), so the download is a real file with no browser-added header/footer.
-6. **Local Postgres via `docker-compose.yml`**, `DATABASE_URL` in `.env.local`.
+The reasons behind this design are recorded as [Architecture Decision Records](adr/README.md): storage ([0002](adr/0002-postgres-with-plain-sql-and-jsonb-content.md)), access by link ([0003](adr/0003-access-cvs-by-unguessable-link.md)), PDF export ([0004](adr/0004-generate-pdfs-on-the-server-with-chromium.md)) and templates ([0005](adr/0005-templates-as-json-with-app-owned-rendering.md)).
+
+Local Postgres runs through `docker-compose.yml`, with `DATABASE_URL` in `.env.local`.
