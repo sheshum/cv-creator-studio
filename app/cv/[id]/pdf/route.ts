@@ -1,5 +1,4 @@
 import { exportCvPdf } from "@/lib/export/cv";
-import { PdfRenderError } from "@/lib/export/html-to-pdf";
 
 export async function GET(_req: Request, ctx: RouteContext<"/cv/[id]/pdf">) {
   const { id } = await ctx.params;
@@ -14,9 +13,8 @@ export async function GET(_req: Request, ctx: RouteContext<"/cv/[id]/pdf">) {
       },
     });
   } catch (error) {
+    // The cause can name server paths and setup commands, so it is only logged.
     console.error(`PDF export failed for CV ${id}`, error);
-    const message =
-      error instanceof PdfRenderError ? error.message : "Could not generate the PDF. Please try again.";
-    return new Response(message, { status: 500 });
+    return new Response("PDF export failed", { status: 500 });
   }
 }
