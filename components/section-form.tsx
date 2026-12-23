@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { saveSection } from "@/lib/actions";
-import { GuardedLink, useMarkDirty } from "@/components/unsaved-changes";
+import { GuardedLink, useUnsavedForm } from "@/components/unsaved-changes";
 import type { FieldMeta, SectionEntry, SectionMeta } from "@/lib/templates/types";
 
 const inputClass =
@@ -43,10 +43,36 @@ export function SectionForm({
   // Stable keys so removing an entry doesn't shuffle uncontrolled input values.
   const [entries, setEntries] = useState(() => initialEntries.map((e, i) => ({ key: i, value: e })));
   const [nextKey, setNextKey] = useState(initialEntries.length);
-  const markDirty = useMarkDirty();
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // Used by "Save and leave": validate first, then save without redirecting.
+  async function saveDraft() {
+    const form = formRef.current;
+    if (!form || !form.reportValidity()) return false;
+    const data = new FormData(form);
+    data.set("intent", "save");
+    try {
+      await saveSection(data);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  const { markDirty, markClean } = useUnsavedForm(saveDraft);
+
+  // Clear the flag while submitting and restore it if the save fails, so it never stays stale.
+  async function submit(data: FormData) {
+    markClean();
+    try {
+      await saveSection(data);
+    } catch (error) {
+      markDirty();
+      throw error;
+    }
+  }
 
   return (
-    <form action={saveSection} onChange={markDirty} className="flex flex-col gap-6">
+    <form ref={formRef} action={submit} onChange={markDirty} className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold">{section.title}</h1>
       <input type="hidden" name="cvId" value={cvId} />
       <input type="hidden" name="sectionId" value={section.id} />

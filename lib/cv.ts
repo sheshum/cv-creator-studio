@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { z } from "zod";
 import { getPool } from "./db";
 import type { CvData } from "./templates/types";
@@ -37,11 +38,12 @@ export async function createCv(templateSlug: string, templateVersion: number): P
   return toCv(rows[0]);
 }
 
-export async function getCv(id: string): Promise<Cv | null> {
+// cache() dedupes the lookup between the edit layout and page within one request.
+export const getCv = cache(async (id: string): Promise<Cv | null> => {
   if (!cvIdSchema.safeParse(id).success) return null;
   const { rows } = await getPool().query<Row>("select * from cvs where id = $1", [id]);
   return rows[0] ? toCv(rows[0]) : null;
-}
+});
 
 /** Replaces one section's data (jsonb_set keeps the other sections untouched). */
 export async function saveSection(id: string, sectionId: string, value: unknown): Promise<void> {

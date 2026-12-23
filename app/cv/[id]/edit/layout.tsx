@@ -1,4 +1,3 @@
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { UnsavedChangesProvider } from "@/components/unsaved-changes";
 import { getCv } from "@/lib/cv";
@@ -21,9 +20,9 @@ export default function EditLayout(props: LayoutProps<"/cv/[id]/edit">) {
 async function Stepper({ params }: { params: LayoutProps<"/cv/[id]/edit">["params"] }) {
   const { id } = await params;
   const cv = await getCv(id);
-  if (!cv) notFound();
-  const meta = await getTemplateMeta(cv.templateSlug);
-  if (!meta) notFound();
+  const meta = cv && (await getTemplateMeta(cv.templateSlug));
+  // The page itself raises notFound() for a missing CV; the stepper just renders nothing.
+  if (!cv || !meta) return null;
 
   return (
     <StepNav

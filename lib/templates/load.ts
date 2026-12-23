@@ -1,6 +1,7 @@
 import "server-only";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
+import { cache } from "react";
 import { templateMetaSchema, type TemplateMeta } from "./types";
 
 const TEMPLATES_DIR = path.join(process.cwd(), "templates");
@@ -14,7 +15,7 @@ export async function listTemplates(): Promise<TemplateMeta[]> {
   return metas.filter((m): m is TemplateMeta => m !== null);
 }
 
-export async function getTemplateMeta(slug: string): Promise<TemplateMeta | null> {
+export const getTemplateMeta = cache(async (slug: string): Promise<TemplateMeta | null> => {
   if (!SLUG.test(slug)) return null;
   try {
     const raw = await readFile(path.join(TEMPLATES_DIR, slug, "meta.json"), "utf8");
@@ -27,7 +28,7 @@ export async function getTemplateMeta(slug: string): Promise<TemplateMeta | null
   } catch {
     return null;
   }
-}
+});
 
 export async function getTemplateHtml(slug: string): Promise<string | null> {
   if (!SLUG.test(slug)) return null;

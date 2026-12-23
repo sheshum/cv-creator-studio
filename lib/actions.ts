@@ -14,7 +14,7 @@ const startSchema = z.object({ template: z.string() });
 const saveSchema = z.object({
   cvId: z.uuid(),
   sectionId: z.string(),
-  intent: z.enum(["next", "skip"]).default("next"),
+  intent: z.enum(["next", "skip", "save"]).default("next"),
   count: z.coerce.number().int().min(0).max(MAX_ENTRIES).catch(0),
 });
 
@@ -59,6 +59,9 @@ export async function saveSection(formData: FormData) {
     value = readEntry(formData, section, "f.");
   }
   await persistSection(cv.id, section.id, value);
+
+  // "save" keeps the user on the page (used by "Save and leave" in the unsaved-changes dialog).
+  if (intent === "save") return;
 
   redirect(
     index === meta.sections.length - 1

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { UnsavedChangesContext } from "./context";
 import { UnsavedChangesDialog } from "./dialog";
 
@@ -10,6 +10,8 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [dirty, setDirty] = useState(false);
   const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const saveRef = useRef<(() => Promise<boolean>) | null>(null);
 
   useEffect(() => {
     if (!dirty) return;
@@ -25,6 +27,18 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
     return false;
   }
 
+  async function saveAndLeave() {
+    const href = pendingHref;
+    setSaving(true);
+    const saved = (await saveRef.current?.()) ?? false;
+    setSaving(false);
+    // On failure (for example an invalid required field) stay, so the form can show what is wrong.
+    setPendingHref(null);
+    if (!saved) return;
+    setDirty(false);
+    if (href) router.push(href);
+  }
+
   function leave() {
     const href = pendingHref;
     setPendingHref(null);
@@ -33,9 +47,15 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <UnsavedChangesContext value={{ setDirty, guardNavigation }}>
+    <UnsavedChangesContext value={{ setDirty, guardNavigation, registerSave: (save) => (saveRef.current = save) }}>
       {children}
-      <UnsavedChangesDialog open={pendingHref !== null} onStay={() => setPendingHref(null)} onLeave={leave} />
+      <UnsavedChangesDialog
+        open={pendingHref !== null}
+        saving={saving}
+        onStay={() => setPendingHref(null)}
+        onSaveAndLeave={saveAndLeave}
+        onLeave={leave}
+      />
     </UnsavedChangesContext>
   );
 }
