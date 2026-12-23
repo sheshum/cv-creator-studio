@@ -13,7 +13,6 @@ import {
   type Entry,
 } from "@/lib/sections/content";
 import type { Template } from "@/lib/templates/types";
-import { primaryButton, secondaryButton } from "./buttons";
 import { downloadPdf } from "./download-pdf";
 import { Fields } from "./fields";
 import { LivePreview } from "./live-preview";
@@ -23,6 +22,15 @@ type Panel = "personal" | SectionType;
 
 const entriesOf = (content: CvContent, type: SectionType) =>
   content.sections.find((s) => s.type === type)?.entries ?? [];
+
+/** A line about what a panel holds, for when it is closed. */
+function summaryOf(panel: Panel, content: CvContent): string {
+  if (panel === "personal") return content.personal.fullName || "Not filled in yet";
+  const entries = normalizeEntries(SECTIONS[panel], entriesOf(content, panel));
+  if (!entries.length) return "Nothing added yet";
+  const [first] = SECTIONS[panel].fields;
+  return entries.map((e) => e[first.id]).filter(Boolean).join(", ");
+}
 
 /** Whether a panel holds typing that has not been saved. */
 function isDirty(panel: Panel, draft: CvContent, saved: CvContent): boolean {
@@ -157,8 +165,8 @@ export function CvEditor({ cvId, template, initial }: { cvId: string; template: 
       <>
         {entries.map((entry, i) => (
           // Inputs are controlled, so keying by position is safe when one is removed.
-          <fieldset key={i} className="flex flex-col gap-3 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
-            <legend className="px-1 text-xs text-zinc-500">
+          <fieldset key={i} className="flex flex-col gap-3 rounded-lg border border-border p-3">
+            <legend className="px-1 text-xs font-medium text-muted">
               {definition.title} #{i + 1}
             </legend>
             <Fields fields={definition.fields} value={entry} onChange={(v) => update(i, v)} />
@@ -166,7 +174,7 @@ export function CvEditor({ cvId, template, initial }: { cvId: string; template: 
               <button
                 type="button"
                 onClick={() => setSectionDraft(panel, entries.filter((_, j) => j !== i))}
-                className="self-end text-sm text-red-600"
+                className="btn-danger self-end"
               >
                 Remove entry
               </button>
@@ -176,7 +184,7 @@ export function CvEditor({ cvId, template, initial }: { cvId: string; template: 
         <button
           type="button"
           onClick={() => setSectionDraft(panel, [...entries, {}])}
-          className="self-start text-sm font-medium underline"
+          className="btn-secondary self-start border-dashed"
         >
           + Add another
         </button>
@@ -184,35 +192,44 @@ export function CvEditor({ cvId, template, initial }: { cvId: string; template: 
     );
   }
 
+  const status = busy ? "Saving…" : unsaved ? "Unsaved changes" : "All changes saved";
+
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <Link href="/templates" className="text-sm underline">
-          Templates
-        </Link>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight">Your CV</h1>
+          <p className="text-sm text-muted">
+            {template.name} template ·{" "}
+            <Link href="/templates" className="underline hover:text-foreground">
+              start over with another
+            </Link>{" "}
+            · <span role="status">{status}</span>
+          </p>
+        </div>
         <div className="flex gap-2">
-          <button type="button" onClick={() => setShowPreview(!showPreview)} className={`${secondaryButton} lg:hidden`}>
+          <button type="button" onClick={() => setShowPreview(!showPreview)} className="btn-secondary lg:hidden">
             {showPreview ? "Show form" : "Show preview"}
           </button>
-          <button type="button" onClick={download} disabled={busy || downloading || !hasName} className={primaryButton}>
+          <button type="button" onClick={download} disabled={busy || downloading || !hasName} className="btn-primary">
             {downloading ? "Preparing PDF…" : "Download PDF"}
           </button>
         </div>
       </div>
 
       {downloadError && (
-        <p role="alert" className="mb-4 text-sm text-red-600">
+        <p role="alert" className="mb-4 text-sm text-danger">
           {downloadError}
         </p>
       )}
-      <p className="mb-4 text-sm text-zinc-500">Bookmark this page&apos;s link to come back to your CV.</p>
 
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
-        <div className={`min-w-0 flex-col gap-4 lg:flex ${showPreview ? "hidden" : "flex"}`}>
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <div className={`min-w-0 flex-col gap-3 lg:flex ${showPreview ? "hidden" : "flex"}`}>
           {panels.map((panel) => (
             <SectionPanel
               key={panel}
               title={panel === "personal" ? PERSONAL_INFO.title : SECTIONS[panel].title}
+              summary={summaryOf(panel, draft)}
               expanded={open === panel}
               dirty={isDirty(panel, draft, saved)}
               busy={busy}
@@ -226,27 +243,31 @@ export function CvEditor({ cvId, template, initial }: { cvId: string; template: 
           ))}
 
           {!open && error && (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-sm text-danger">
               {error}
             </p>
           )}
 
           {available.length > 0 && (
-            <div className="rounded-lg border border-dashed border-zinc-300 p-4 dark:border-zinc-700">
-              <p className="mb-3 text-sm font-medium">Add a section</p>
+            <div className="rounded-xl border border-dashed border-border p-4">
+              <p className="mb-3 text-sm font-semibold">Add a section</p>
               <div className="flex flex-wrap gap-2">
                 {available.map((type) => (
-                  <button key={type} type="button" onClick={() => add(type)} disabled={busy || !hasName} className={secondaryButton}>
+                  <button key={type} type="button" onClick={() => add(type)} disabled={busy || !hasName} className="btn-secondary">
                     + {SECTIONS[type].title}
                   </button>
                 ))}
               </div>
-              {!hasName && <p className="mt-3 text-sm text-zinc-500">Enter your full name first.</p>}
+              {!hasName && <p className="mt-3 text-sm text-muted">Enter your full name first.</p>}
             </div>
           )}
+
+          <p className="text-sm text-muted">Bookmark this page&apos;s link to come back to your CV.</p>
         </div>
 
-        <div className={`min-w-0 lg:sticky lg:top-6 lg:block lg:max-h-[calc(100vh-3rem)] lg:overflow-auto ${showPreview ? "block" : "hidden"}`}>
+        <div
+          className={`min-w-0 rounded-xl bg-canvas p-3 sm:p-5 lg:sticky lg:top-4 lg:block lg:max-h-[calc(100vh-2rem)] lg:overflow-auto ${showPreview ? "block" : "hidden"}`}
+        >
           <LivePreview template={template} content={draft} />
         </div>
       </div>

@@ -10,6 +10,12 @@ const PAGE_WIDTH = 794;
 const PAGE_HEIGHT = 1123;
 const DELAY_MS = 150;
 
+/** The frame height that fits the CV, or null while the preview is hidden and can't be measured. */
+function fittedHeight(frame: HTMLIFrameElement | null): number | null {
+  const height = frame?.contentDocument?.body?.scrollHeight;
+  return height ? Math.max(PAGE_HEIGHT, height) : null;
+}
+
 export function LivePreview({ template, content }: { template: Template; content: CvContent }) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -24,7 +30,8 @@ export function LivePreview({ template, content }: { template: Template; content
     const doc = frame.current?.contentDocument;
     if (!doc?.body) return;
     doc.body.innerHTML = new DOMParser().parseFromString(latest.current, "text/html").body.innerHTML;
-    setHeight(Math.max(PAGE_HEIGHT, doc.body.scrollHeight));
+    const fitted = fittedHeight(frame.current);
+    if (fitted) setHeight(fitted);
   }
 
   useEffect(() => {
@@ -38,7 +45,11 @@ export function LivePreview({ template, content }: { template: Template; content
     if (!element) return;
     const observer = new ResizeObserver(([entry]) => {
       // Zero while hidden (narrow screens show either the form or the preview).
-      if (entry.contentRect.width) setScale(Math.min(1, entry.contentRect.width / PAGE_WIDTH));
+      if (!entry.contentRect.width) return;
+      setScale(Math.min(1, entry.contentRect.width / PAGE_WIDTH));
+      // The content may have grown while hidden.
+      const fitted = fittedHeight(frame.current);
+      if (fitted) setHeight(fitted);
     });
     observer.observe(element);
     return () => observer.disconnect();
@@ -47,7 +58,7 @@ export function LivePreview({ template, content }: { template: Template; content
   return (
     <div ref={box} className="w-full">
       <div
-        className="mx-auto overflow-hidden rounded-md border border-zinc-300 bg-white"
+        className="mx-auto overflow-hidden bg-white shadow-lg"
         style={{ width: PAGE_WIDTH * scale, height: height * scale }}
       >
         {/* sandbox without allow-scripts: template HTML can never run script. */}

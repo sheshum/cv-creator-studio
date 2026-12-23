@@ -6,8 +6,8 @@ import { getTemplate } from "@/lib/templates/load";
 
 export default function EditPage(props: PageProps<"/cv/[id]/edit">) {
   return (
-    <main className="mx-auto w-full max-w-7xl px-6 py-8">
-      <Suspense fallback={<p>Loading…</p>}>
+    <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
+      <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Editor params={props.params} />
       </Suspense>
     </main>
