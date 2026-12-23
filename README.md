@@ -50,6 +50,6 @@ pnpm exec playwright-core install chromium
 ```
 To install in `node_modules/playwright-core/.local-browsers`, set `PLAYWRIGHT_BROWSERS_PATH=0`
 
-Or set `CHROMIUM_PATH` in `.env.local` to an existing Chromium/Chrome binary. Without either, `/cv/[id]/pdf` responds with a 500 that says so.
+Or set `CHROMIUM_PATH` in `.env.local` to an existing Chromium/Chrome binary. Without either, `/cv/[id]/pdf` responds with a 500 and the reason is written to the server log.
 
 In containers or when running as root, Chromium's sandbox cannot start; set `CHROMIUM_NO_SANDBOX=1` (only for trusted deployments). The same Chromium requirement applies to any separate worker that renders PDFs.

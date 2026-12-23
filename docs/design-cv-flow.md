@@ -2,65 +2,37 @@
 
 ## 1. Flow
 
-Route-based wizard. Each step is a real URL so refresh/back work and no client-only state is lost.
-
 | Step | Route | What happens |
 |---|---|---|
 | 1. Template | `/templates` | Gallery of templates (from `templates/*/meta.json`). Picking one runs a server action that creates a draft CV row and redirects. |
-| 2. Fill in | `/cv/[id]/edit/[section]` | One page per section (Personal, Summary, Experience, Education, Skills). Stepper on top, Back/Next at the bottom. Saving a step persists to Postgres. Repeatable sections (experience, education) allow add/remove entries. |
-| 3. Preview | `/cv/[id]/preview` | CV rendered from template + data, shown in a sandboxed iframe. "Download" fetches a server-side PDF from `/cv/[id]/pdf` (headless Chromium via playwright-core, no header/footer). |
+| 2. Fill in | `/cv/[id]/edit` | One editor: Personal Info first (mandatory), then sections the user adds by type, each with one or more entries. A live preview beside the form redraws as the user types. A section is saved with its Save button, or when the user leaves it. |
+| 3. Download | `/cv/[id]/pdf` | The editor's **Download PDF** button saves the open section, then fetches a server-side PDF (headless Chromium via playwright-core, no header/footer). There is no separate preview page. |
 
 No accounts in M1. A CV is addressed by its unguessable UUID in the URL (capability link). Whoever has the link can edit. This is replaced by ownership once accounts land (M3).
 
-## 2. Template format
+## 2. Sections and templates
 
-A template is a folder in the repo:
+The app owns the section types and their fields (`lib/sections/catalog.ts`). Templates own layout and styling only:
 
 ```
 templates/<slug>/
-  meta.json      # id, name, version, sections, fields
+  meta.json      # slug, name, description, version
   template.html  # HTML with {{placeholders}}, includes its own <style>
 ```
 
-`meta.json` describes the form, so the editor UI is generated from it:
+`lib/templates/render.ts` runs both in the browser (live preview) and on the server (PDF). A template gets `personal` and `sections`, the latter in the user's order, each keyed by type (`{{#sections}}{{#experience}}{{#entries}}…`). Sections with nothing filled in are left out. Values are always escaped, and the result is shown inside `<iframe sandbox>` so template HTML cannot run script in the app origin.
 
-```json
-{
-  "slug": "classic", "name": "Classic", "version": 1,
-  "sections": [
-    { "id": "personal", "title": "Personal details", "repeatable": false,
-      "fields": [ { "id": "fullName", "label": "Full name", "type": "text", "required": true } ] },
-    { "id": "experience", "title": "Experience", "repeatable": true,
-      "fields": [ { "id": "role", "label": "Role", "type": "text" } ] }
-  ]
-}
-```
-
-Sections may set `"skippable": true` (default `false`). The editor then shows a **Skip** button that clears the section's data and moves on without validating required fields.
-
-Field types: `text`, `email`, `tel`, `url`, `textarea`, `date-range`-style fields are modelled as two `text` fields in M1.
-
-`template.html` is rendered with the `mustache` library (logic-less, HTML-escaped by default): `{{field}}`, `{{#section}}...{{/section}}` (loop / scope), `{{^section}}...{{/section}}` (inverse). The renderer also passes `has.<section>` flags so headings can be hidden for empty sections. Values are always escaped, and the result is shown inside `<iframe sandbox srcdoc>` so template HTML cannot run script in the app origin. This matters because user-authored templates (Studio, M4) will be untrusted.
+This template format is temporary: templates are due to become JSON files.
 
 ## 3. Data and storage
 
-Built-in templates live in the repo (versioned with code). Users' data lives in Postgres.
+Built-in templates live in the repo (versioned with code). Users' data lives in Postgres, table `cvs` (`db/migrations/`). `content` is JSONB:
 
-```sql
-create table cvs (
-  id            uuid primary key default gen_random_uuid(),
-  template_slug text not null,
-  template_version int not null,
-  title         text not null default 'Untitled CV',
-  data          jsonb not null default '{}',   -- { personal: {...}, experience: [ {...} ] }
-  created_at    timestamptz not null default now(),
-  updated_at    timestamptz not null default now()
-);
+```json
+{ "personal": { "fullName": "…" }, "sections": [ { "type": "skills", "entries": [ { "name": "SQL" } ] } ] }
 ```
 
-`data` is keyed by section id, then field id, exactly mirroring `meta.json`. JSONB (rather than a table per section) keeps templates free to define any sections without migrations, and it matches the "templates are data" idea. The template version is stored so old CVs can render against the template they were written for.
-
-A `templates` table is **not** added in M1; it is added when Studio introduces user-made templates (same `meta` + `html` shape, so the move is mechanical).
+The order of `sections` is the order on the CV; each type appears at most once. Changes go through the functions in `lib/sections/content.ts`, applied with the row locked. The older `data` column is no longer read. The template version is stored with each CV but the latest template design is always used.
 
 ## 4. Choices I'm making (shout if you disagree)
 
