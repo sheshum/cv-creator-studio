@@ -13,13 +13,12 @@ import {
   type CvContent,
   type Entry,
 } from "@/lib/sections/content";
+import { primaryButton, secondaryButton } from "./buttons";
 import { Fields } from "./fields";
 import { LivePreview } from "./live-preview";
+import { SectionPanel } from "./section-panel";
 
 type Panel = "personal" | SectionType;
-
-const primary = "rounded-full bg-foreground px-5 py-2 text-sm text-background disabled:opacity-40";
-const secondary = "rounded-full border border-zinc-300 px-4 py-2 text-sm disabled:opacity-40 dark:border-zinc-700";
 
 const entriesOf = (content: CvContent, type: SectionType) =>
   content.sections.find((s) => s.type === type)?.entries ?? [];
@@ -181,10 +180,10 @@ export function CvEditor({ cvId, templateHtml, initial }: { cvId: string; templa
           Templates
         </Link>
         <div className="flex gap-2">
-          <button type="button" onClick={() => setShowPreview(!showPreview)} className={`${secondary} lg:hidden`}>
+          <button type="button" onClick={() => setShowPreview(!showPreview)} className={`${secondaryButton} lg:hidden`}>
             {showPreview ? "Show form" : "Show preview"}
           </button>
-          <button type="button" onClick={finish} disabled={busy || !hasName} className={primary}>
+          <button type="button" onClick={finish} disabled={busy || !hasName} className={primaryButton}>
             Preview and download
           </button>
         </div>
@@ -192,56 +191,21 @@ export function CvEditor({ cvId, templateHtml, initial }: { cvId: string; templa
 
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
         <div className={`min-w-0 flex-col gap-4 lg:flex ${showPreview ? "hidden" : "flex"}`}>
-          {panels.map((panel) => {
-            const title = panel === "personal" ? PERSONAL_INFO.title : SECTIONS[panel].title;
-            const expanded = open === panel;
-            return (
-              <section key={panel} className="rounded-lg border border-zinc-200 dark:border-zinc-800">
-                <h2>
-                  <button
-                    type="button"
-                    aria-expanded={expanded}
-                    disabled={busy}
-                    onClick={() => show(expanded ? null : panel)}
-                    className="flex w-full items-center justify-between px-4 py-3 text-left font-semibold"
-                  >
-                    {title}
-                    <span className="text-xs font-normal text-zinc-500">
-                      {isDirty(panel, draft, saved) ? "Unsaved" : expanded ? "Close" : "Edit"}
-                    </span>
-                  </button>
-                </h2>
-                {expanded && (
-                  <form
-                    className="flex flex-col gap-3 px-4 pb-4"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      void save(panel);
-                    }}
-                  >
-                    {panelBody(panel)}
-                    {error && (
-                      <p role="alert" className="text-sm text-red-600">
-                        {error}
-                      </p>
-                    )}
-                    <div className="flex items-center justify-between gap-2">
-                      {panel === "personal" ? (
-                        <span />
-                      ) : (
-                        <button type="button" onClick={() => remove(panel)} disabled={busy} className="text-sm text-red-600">
-                          Remove section
-                        </button>
-                      )}
-                      <button disabled={busy || !isDirty(panel, draft, saved)} className={primary}>
-                        {busy ? "Saving…" : isDirty(panel, draft, saved) ? "Save" : "Saved"}
-                      </button>
-                    </div>
-                  </form>
-                )}
-              </section>
-            );
-          })}
+          {panels.map((panel) => (
+            <SectionPanel
+              key={panel}
+              title={panel === "personal" ? PERSONAL_INFO.title : SECTIONS[panel].title}
+              expanded={open === panel}
+              dirty={isDirty(panel, draft, saved)}
+              busy={busy}
+              error={error}
+              onToggle={() => show(open === panel ? null : panel)}
+              onSave={() => void save(panel)}
+              onRemove={panel === "personal" ? undefined : () => remove(panel)}
+            >
+              {open === panel && panelBody(panel)}
+            </SectionPanel>
+          ))}
 
           {!open && error && (
             <p role="alert" className="text-sm text-red-600">
@@ -254,7 +218,7 @@ export function CvEditor({ cvId, templateHtml, initial }: { cvId: string; templa
               <p className="mb-3 text-sm font-medium">Add a section</p>
               <div className="flex flex-wrap gap-2">
                 {available.map((type) => (
-                  <button key={type} type="button" onClick={() => add(type)} disabled={busy || !hasName} className={secondary}>
+                  <button key={type} type="button" onClick={() => add(type)} disabled={busy || !hasName} className={secondaryButton}>
                     + {SECTIONS[type].title}
                   </button>
                 ))}
