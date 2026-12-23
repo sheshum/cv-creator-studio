@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { saveSection } from "@/lib/actions";
-import { GuardedLink, useMarkDirty } from "./unsaved-changes";
+import { GuardedLink, useMarkDirty } from "@/components/unsaved-changes";
 import type { FieldMeta, SectionEntry, SectionMeta } from "@/lib/templates/types";
 
 const inputClass =

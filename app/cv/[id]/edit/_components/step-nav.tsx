@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { GuardedLink } from "./unsaved-changes";
+import { GuardedLink } from "@/components/unsaved-changes";
 
 export function StepNav({ steps }: { steps: { target: string; label: string; href: string }[] }) {
   const { section } = useParams<{ section?: string }>();

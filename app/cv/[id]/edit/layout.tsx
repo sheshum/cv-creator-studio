@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { StepNav } from "@/components/step-nav";
 import { UnsavedChangesProvider } from "@/components/unsaved-changes";
 import { getCv } from "@/lib/cv";
 import { getTemplateMeta } from "@/lib/templates/load";
+import { StepNav } from "./_components/step-nav";
 
 export default function EditLayout(props: LayoutProps<"/cv/[id]/edit">) {
   return (
