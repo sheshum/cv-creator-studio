@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { CvContent } from "@/lib/sections/content";
 import { renderCv } from "@/lib/templates/render";
 import type { Template } from "@/lib/templates/types";
@@ -9,6 +9,12 @@ import type { Template } from "@/lib/templates/types";
 const PAGE_WIDTH = 794;
 const PAGE_HEIGHT = 1123;
 const DELAY_MS = 150;
+
+/** The frame height that fits the CV, or null while the preview is hidden and can't be measured. */
+function fittedHeight(frame: HTMLIFrameElement | null): number | null {
+  const height = frame?.contentDocument?.body?.scrollHeight;
+  return height ? Math.max(PAGE_HEIGHT, height) : null;
+}
 
 export function LivePreview({ template, content }: { template: Template; content: CvContent }) {
   const box = useRef<HTMLDivElement>(null);
@@ -20,24 +26,19 @@ export function LivePreview({ template, content }: { template: Template; content
   const [initialHtml] = useState(html);
   const latest = useRef(html);
 
-  /** Fits the frame to the CV. Does nothing while the preview is hidden. */
-  const measure = useCallback(() => {
-    const body = frame.current?.contentDocument?.body;
-    if (body?.scrollHeight) setHeight(Math.max(PAGE_HEIGHT, body.scrollHeight));
-  }, []);
-
-  const paint = useCallback(() => {
+  function paint() {
     const doc = frame.current?.contentDocument;
     if (!doc?.body) return;
     doc.body.innerHTML = new DOMParser().parseFromString(latest.current, "text/html").body.innerHTML;
-    measure();
-  }, [measure]);
+    const fitted = fittedHeight(frame.current);
+    if (fitted) setHeight(fitted);
+  }
 
   useEffect(() => {
     latest.current = html;
     const timer = setTimeout(paint, DELAY_MS);
     return () => clearTimeout(timer);
-  }, [html, paint]);
+  }, [html]);
 
   useEffect(() => {
     const element = box.current;
@@ -47,11 +48,12 @@ export function LivePreview({ template, content }: { template: Template; content
       if (!entry.contentRect.width) return;
       setScale(Math.min(1, entry.contentRect.width / PAGE_WIDTH));
       // The content may have grown while hidden.
-      measure();
+      const fitted = fittedHeight(frame.current);
+      if (fitted) setHeight(fitted);
     });
     observer.observe(element);
     return () => observer.disconnect();
-  }, [measure]);
+  }, []);
 
   return (
     <div ref={box} className="w-full">
