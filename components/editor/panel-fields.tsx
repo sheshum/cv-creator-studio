@@ -3,7 +3,7 @@
 import { PERSONAL_INFO, SECTIONS, type SectionDefinition } from "@/lib/sections/catalog";
 import type { CvContent, Entry } from "@/lib/sections/content";
 import { Fields } from "./fields";
-import { entriesOf, type Panel } from "./panel-utils";
+import { entriesOf, type Panel } from "./utils/panel-utils";
 
 /** The form fields of one panel. */
 export function PanelFields({

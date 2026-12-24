@@ -7,12 +7,12 @@ import { AddSection } from "./add-section";
 import { EditorHeader } from "./editor-header";
 import { LivePreview } from "./live-preview";
 import { PanelFields } from "./panel-fields";
-import { isDirty, panelTitle, summaryOf, type Panel } from "./panel-utils";
+import { isDirty, panelTitle, summaryOf, type Panel } from "./utils/panel-utils";
 import { SectionPanel } from "./section-panel";
-import { useOpenPanel } from "./use-open-panel";
-import { usePdfDownload } from "./use-pdf-download";
-import { useResumeDraft } from "./use-resume-draft";
-import { useUnsavedWarning } from "./use-unsaved-warning";
+import { useOpenPanel } from "./hooks/use-open-panel";
+import { usePdfDownload } from "./hooks/use-pdf-download";
+import { useResumeDraft } from "./hooks/use-resume-draft";
+import { useUnsavedWarning } from "./hooks/use-unsaved-warning";
 
 function statusOf(busy: boolean, unsaved: boolean): string {
   if (busy) return "Saving…";

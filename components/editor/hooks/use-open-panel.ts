@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { addCvSection, removeCvSection } from "@/lib/actions";
 import type { SectionType } from "@/lib/sections/catalog";
-import { panelTitle, type Panel } from "./panel-utils";
+import { panelTitle, type Panel } from "../utils/panel-utils";
 import type { ResumeDraft } from "./use-resume-draft";
 
 /** Which panel is open, and the actions that change it. Leaving a panel saves it first. */

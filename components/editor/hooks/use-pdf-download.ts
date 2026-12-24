@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { downloadPdf } from "./download-pdf";
+import { downloadPdf } from "../utils/download-pdf";
 
 /** Downloads the PDF. It is made from what is saved, so `saveFirst` runs before it and can stop it. */
 export function usePdfDownload(resumeId: string, saveFirst: () => Promise<boolean>) {
