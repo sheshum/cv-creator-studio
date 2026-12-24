@@ -20,8 +20,8 @@ async function TemplateList({ searchParams }: { searchParams: PageProps<"/templa
   const { tag } = await searchParams;
   const all = await listTemplates();
   const tags = [...new Set(all.flatMap((t) => t.tags))].sort();
-  const selected = typeof tag === "string" && tags.includes(tag) ? tag : null;
-  const shown = selected ? all.filter((t) => t.tags.includes(selected)) : all;
+  const selectedTags = typeof tag === "string" && tags.includes(tag) ? tag : null;
+  const filteredTemplates = selectedTags ? all.filter((t) => t.tags.includes(selectedTags)) : all;
 
   return (
     <>
@@ -30,9 +30,9 @@ async function TemplateList({ searchParams }: { searchParams: PageProps<"/templa
           <Link
             key={t ?? ""}
             href={t ? { pathname: "/templates", query: { tag: t } } : "/templates"}
-            aria-current={t === selected ? "true" : undefined}
+            aria-current={t === selectedTags ? "true" : undefined}
             className={`rounded-full border px-3.5 py-1.5 font-medium transition-colors ${
-              t === selected
+              t === selectedTags
                 ? "border-accent bg-accent text-white"
                 : "border-border bg-surface text-muted hover:border-accent hover:text-accent"
             }`}
@@ -42,25 +42,25 @@ async function TemplateList({ searchParams }: { searchParams: PageProps<"/templa
         ))}
       </nav>
       <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {shown.map((t) => (
-          <li key={t.slug} className="card flex flex-col overflow-hidden">
+        {filteredTemplates.map((templateItem) => (
+          <li key={templateItem.slug} className="card flex flex-col overflow-hidden">
             <div className="border-b border-border bg-canvas px-4 pt-5">
-              <TemplateThumbnail template={t} />
+              <TemplateThumbnail template={templateItem} />
             </div>
             <div className="flex flex-1 flex-col gap-3 p-4">
               <div>
-                <h2 className="font-semibold">{t.name}</h2>
-                <p className="text-sm text-muted">{t.description}</p>
+                <h2 className="font-semibold">{templateItem.name}</h2>
+                <p className="text-sm text-muted">{templateItem.description}</p>
               </div>
               <ul aria-label="Tags" className="flex flex-wrap gap-1.5">
-                {t.tags.map((name) => (
+                {templateItem.tags.map((name) => (
                   <li key={name} className="rounded-md bg-accent-soft px-2 py-0.5 text-xs">
                     {name}
                   </li>
                 ))}
               </ul>
               <form action={startCv} className="mt-auto">
-                <input type="hidden" name="template" value={t.slug} />
+                <input type="hidden" name="template" value={templateItem.slug} />
                 <button className="btn-primary w-full">Use this template</button>
               </form>
             </div>

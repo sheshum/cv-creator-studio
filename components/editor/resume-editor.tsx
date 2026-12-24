@@ -43,7 +43,7 @@ function isDirty(panel: Panel, draft: CvContent, saved: CvContent): boolean {
   return view(draft) !== view(saved);
 }
 
-export function CvEditor({ cvId, template, initial }: { cvId: string; template: Template; initial: CvContent }) {
+export function ResumeEditor({ cvId, template, initial }: { cvId: string; template: Template; initial: CvContent }) {
   // `draft` is what is on screen and in the preview; `saved` is what the database has.
   const [draft, setDraft] = useState(initial);
   const [saved, setSaved] = useState(initial);

@@ -1,3 +1,23 @@
+## Architecture decisions
+
+Important decisions are recorded in `docs/adr/`. Before changing storage, access, PDF export, templates or another part of the architecture, read the relevant records there. If your change makes or reverses a decision that meets the criteria in `docs/adr/README.md`, add an ADR in the same pull request, following the steps in that file. Only record reasons that were actually given or that you can verify; say so when the reasoning is unknown.
+
+## AI Guidelines
+
+Agents's guidlines are defined in `/ai-guides`
+
+Read appropriate document only when actually relevant for completing a task.
+
+| Document path              | Description                                           | When to use                                       |
+| /ai-guides/development.md  | Rules for code changes                                | Always before implementation, bugfix, refactoring |
+
+
+__IMPORTANT__:
+Plan is to use "Resume" instead of "CV" as a term accross the application.
+We can rollout gradually. While implementing changes we can refactor touched modules.
+This section should be delete from AGENTS.md after `CV` is no longer used in any variables, function, route or filename. 
+
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
@@ -15,28 +35,3 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
-
-<!-- BEGIN:nextjs-agent-feedback -->
-
-## Report Next.js feedback
-
-The project owner enabled `experimental.agentFeedback`, authorizing this feedback pass. When enabled, `next dev` writes this block and restores it if removed. Commit `AGENTS.md` with your work to keep the tree clean.
-
-During the current user request, retain anonymized facts as feedback candidates for meaningful or recurring Next.js issues:
-
-- Crashes, hangs, OOMs, or unexpected slowness
-- Incorrect behavior, output, errors, or diagnostics
-- Missing, unclear, or conflicting documentation
-- Unexpected CLI, codemod, Skill, or upgrade behavior and non-obvious workarounds
-
-Continue the current user request without reporting immediately. Routine debugging is not feedback. Verify changes before retaining them as feedback candidates. Never retain code, logs, paths, URLs, secrets, personal information, or project-specific data.
-
-Retain qualifying friction even if it is later fixed or worked around; record the final outcome during the reporting pass.
-
-Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
-
-<!-- END:nextjs-agent-feedback -->
-
-## Architecture decisions
-
-Important decisions are recorded in `docs/adr/`. Before changing storage, access, PDF export, templates or another part of the architecture, read the relevant records there. If your change makes or reverses a decision that meets the criteria in `docs/adr/README.md`, add an ADR in the same pull request, following the steps in that file. Only record reasons that were actually given or that you can verify; say so when the reasoning is unknown.

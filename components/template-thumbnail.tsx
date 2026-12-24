@@ -9,6 +9,11 @@ const HEIGHT = 310; // the top of the page; the rest is cut off
 /** A small, non-interactive picture of a template filled with sample details. */
 export function TemplateThumbnail({ template }: { template: Template }) {
   const scale = WIDTH / PAGE_WIDTH;
+
+  /**
+   * We should refactor this to use an image instead of rendering when possible.
+   * After mechanism for generating and storing tumbnails is available.
+   */
   return (
     <div aria-hidden className="mx-auto overflow-hidden rounded-t-md bg-white shadow-md" style={{ width: WIDTH, height: HEIGHT }}>
       <iframe
