@@ -1,0 +1,53 @@
+name: Checks
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  # A new push to a pull request cancels its older run. On main, each commit has its own group, so none is skipped.
+  group: checks-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    strategy:
+      # Run every check even if one fails, so all problems show at once.
+      fail-fast: false
+      matrix:
+        include:
+          - name: ESLint
+            script: lint
+          - name: Typecheck
+            script: typecheck
+          - name: Build
+            script: build
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        # Version is read from the "packageManager" field in package.json.
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run pnpm ${{ matrix.script }}
+        run: pnpm ${{ matrix.script }}
