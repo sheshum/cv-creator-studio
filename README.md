@@ -43,6 +43,17 @@ See `docs/design-cv-flow.md` for the flow, template format and schema. Templates
 
 Important technical decisions, and how to record a new one, are in [`docs/adr`](docs/adr/README.md).
 
+### Code checks
+
+```bash
+pnpm lint       # ESLint
+pnpm lint:fix   # ESLint, fixing what it can
+pnpm typecheck  # generate Next.js route types, then run tsc
+pnpm check      # lint, typecheck and build; run this before opening a pull request
+```
+
+`pnpm typecheck` generates the route types first because `tsc` fails without them in a fresh clone. None of these commands need the database.
+
 ### PDF export
 
 "Download PDF" renders the CV with headless Chromium (`playwright-core`, which ships no browser). Install one before using it:
