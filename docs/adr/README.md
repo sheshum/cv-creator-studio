@@ -11,6 +11,7 @@ An Architecture Decision Record (ADR) is a short document that captures one deci
 | [0003](0003-access-cvs-by-unguessable-link.md) | Access CVs by unguessable link until accounts exist | Accepted |
 | [0004](0004-generate-pdfs-on-the-server-with-chromium.md) | Generate PDFs on the server with headless Chromium | Accepted |
 | [0005](0005-templates-as-json-with-app-owned-rendering.md) | Define templates as JSON and keep HTML and CSS in the app | Accepted |
+| [0006](0006-limit-code-complexity-with-eslint.md) | Limit code complexity with ESLint | Accepted |
 
 ## When to write one
 
