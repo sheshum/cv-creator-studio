@@ -54,6 +54,8 @@ pnpm check      # lint, typecheck and build; run this before opening a pull requ
 
 `pnpm typecheck` generates the route types first because `tsc` fails without them in a fresh clone. None of these commands need the database.
 
+`pnpm install` also sets up git hooks: committing runs ESLint on the staged files, and pushing runs `pnpm typecheck`. If a hook fails, the commit or push is stopped.
+
 GitHub runs lint, typecheck and build on every pull request and on every push to `main`.
 
 ### PDF export

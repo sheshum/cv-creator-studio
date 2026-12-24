@@ -10,7 +10,11 @@
     "lint:fix": "eslint --fix",
     "typecheck": "next typegen && tsc --noEmit",
     "check": "pnpm lint && pnpm typecheck && pnpm build",
-    "db:migrate": "node scripts/migrate.mjs"
+    "db:migrate": "node scripts/migrate.mjs",
+    "prepare": "husky || true"
+  },
+  "lint-staged": {
+    "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}": "eslint"
   },
   "dependencies": {
     "dotenv": "^18.0.10",
@@ -32,6 +36,8 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   },
