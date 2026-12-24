@@ -49,7 +49,7 @@ Run `pnpm check` before you finish a code change. It runs lint, typecheck and bu
 ESLint limits complexity, function length and nesting. The limits are in `eslint.config.mjs`. When your code breaks one, change the code, not the check:
 
 - Don't disable a rule, lower it to a warning, raise a limit or add a suppression. If you think a limit is wrong for a case, ask the user.
-- Don't add new lint warnings, even though they don't fail the check. Warnings in code you didn't change can stay.
+- Don't add lint warnings, even though they don't fail the check.
 - Don't skip the git hooks with `--no-verify`.
 
 Bad example:

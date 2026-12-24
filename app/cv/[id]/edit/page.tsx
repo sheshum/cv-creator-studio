@@ -20,5 +20,5 @@ async function EditorContainer({ params }: { params: PageProps<"/cv/[id]/edit">[
   const template = cv && (await getTemplate(cv.templateSlug));
   if (!cv || !template) notFound();
 
-  return <ResumeEditor key={cv.id} cvId={cv.id} template={template} initial={cv.content} />;
+  return <ResumeEditor key={cv.id} resumeId={cv.id} template={template} initial={cv.content} />;
 }
