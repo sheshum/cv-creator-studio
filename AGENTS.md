@@ -1,6 +1,6 @@
 ## Architecture decisions
 
-Important decisions are recorded in `docs/adr/`. Before changing storage, access, PDF export, templates or another part of the architecture, read the relevant records there. Add an ADR only for an important decision that someone might question in the future, when they would need the reasoning behind it to decide whether it can be changed or must be kept. A rule or setting that other code follows is not enough on its own. If your change makes or reverses such a decision, add the ADR in the same pull request, following `docs/adr/README.md`. Only record reasons that were actually given or that you can verify; say so when the reasoning is unknown.
+Important decisions are recorded in `docs/adr/`. Before changing storage, access, PDF export, templates or another part of the architecture, read the relevant records there. If your change makes or reverses a decision that meets the criteria in `docs/adr/README.md`, add an ADR in the same pull request, following the steps in that file. Only record reasons that were actually given or that you can verify; say so when the reasoning is unknown.
 
 ## AI Guidelines
 

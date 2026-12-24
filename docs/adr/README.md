@@ -14,16 +14,16 @@ An Architecture Decision Record (ADR) is a short document that captures one deci
 
 ## When to write one
 
-Write an ADR only if the answer to this question is yes:
+A decision is a candidate for an ADR when at least one of these is true:
 
-> Is this an important decision that someone might question in the future, and will they need the reasoning behind it to decide whether it can be changed or must be kept?
+- It would be expensive to reverse, such as a database, a hosting model or a stored data format.
+- It sets a boundary that other code relies on, where breaking it in one place causes harm elsewhere. Lint limits, naming and formatting rules don't count.
+- It affects security, privacy or running costs.
+- There were real alternatives, and someone could later ask "why didn't we just…?"
 
-Both parts have to be true: the decision is important, and the code alone would not explain why it was made.
+Then write one only if someone would need the reasoning to decide whether the decision can be changed or must be kept. If they could safely change it without knowing the history, skip the ADR.
 
-- **Write one:** storing CVs in Postgres as JSONB ([0002](0002-postgres-with-plain-sql-and-jsonb-content.md)). Someone may well ask why the sections don't have their own tables, and changing it without knowing the reasons would be risky.
-- **Don't write one:** ESLint complexity limits. Other code has to follow them, but anyone can adjust a number in the config without knowing its history.
-
-Also skip it for bug fixes, styling, routine dependency updates, and choices that stay inside one file. If you are unsure, don't write one. Mention the decision in the pull request description, so the reviewer can ask for an ADR.
+Skip it for bug fixes, styling, routine dependency updates, and choices that stay inside one file. If you are unsure, don't write one. Mention the decision in the pull request description, so the reviewer can ask for an ADR.
 
 ## How to write one
 
