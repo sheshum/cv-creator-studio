@@ -2,6 +2,24 @@
 
 import type { ReactNode } from "react";
 
+/** The buttons that remove and save a section. Saving submits the form around them. */
+function SectionActions({ dirty, busy, onRemove }: { dirty: boolean; busy: boolean; onRemove?: () => void }) {
+  return (
+    <div className="flex items-center justify-between gap-2">
+      {onRemove ? (
+        <button type="button" onClick={onRemove} disabled={busy} className="btn-danger">
+          Remove section
+        </button>
+      ) : (
+        <span />
+      )}
+      <button disabled={busy || !dirty} className="btn-primary">
+        {busy ? "Saving…" : dirty ? "Save" : "Saved"}
+      </button>
+    </div>
+  );
+}
+
 /** One collapsible section of the editor: its header, form and actions. */
 export function SectionPanel({
   title,
@@ -62,18 +80,7 @@ export function SectionPanel({
               {error}
             </p>
           )}
-          <div className="flex items-center justify-between gap-2">
-            {onRemove ? (
-              <button type="button" onClick={onRemove} disabled={busy} className="btn-danger">
-                Remove section
-              </button>
-            ) : (
-              <span />
-            )}
-            <button disabled={busy || !dirty} className="btn-primary">
-              {busy ? "Saving…" : dirty ? "Save" : "Saved"}
-            </button>
-          </div>
+          <SectionActions dirty={dirty} busy={busy} onRemove={onRemove} />
         </form>
       )}
     </section>
