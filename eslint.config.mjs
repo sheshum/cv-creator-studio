@@ -8,10 +8,9 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   // Complexity limits.
-  // Limits that existing code breaks are warnings until that code is fixed.
   {
     rules: {
-      complexity: ["warn", 10],
+      complexity: ["error", 10],
       "max-depth": ["error", 3],
       "max-nested-callbacks": ["error", 3],
       "max-lines-per-function": ["error", lineLimit(60)],
@@ -21,7 +20,7 @@ const eslintConfig = defineConfig([
     // Markup takes many lines without adding logic.
     files: ["**/*.tsx"],
     rules: {
-      "max-lines-per-function": ["warn", lineLimit(120)],
+      "max-lines-per-function": ["error", lineLimit(120)],
     },
   },
   // Override default ignores of eslint-config-next.
