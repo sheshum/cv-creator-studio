@@ -1,0 +1,2 @@
+# --verbose also shows ESLint warnings, which do not stop the commit.
+pnpm exec lint-staged --verbose
