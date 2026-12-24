@@ -42,6 +42,55 @@ export async function startCVEditor(formData: FormData) {}
 ```
 
 
+## File naming
+
+A file name should say what kind of module it is, so nobody has to open it to find out.
+
+- **Component:** named after the component, in a `.tsx` file.
+- **Hook:** starts with `use-`.
+- **Helper functions:** named after what the function does, or ending in `-utils` when the file holds several.
+
+Bad example:
+```
+panels.ts          // Looks like a component that shows several panels, but holds helper functions
+```
+
+Good example:
+```
+section-panel.tsx  // The SectionPanel component
+use-open-panel.ts  // The useOpenPanel hook
+download-pdf.ts    // The downloadPdf function
+panel-utils.ts     // Helper functions for panels
+```
+
+
+## Folder structure
+
+Inside a feature folder in `components/`, keep only components at the top level. Put hooks in `hooks/` and helper functions in `utils/`.
+
+Bad example:
+```
+components/editor/
+  panel-utils.ts
+  resume-editor.tsx
+  section-panel.tsx
+  use-open-panel.ts
+```
+
+Good example:
+```
+components/editor/
+  resume-editor.tsx
+  section-panel.tsx
+  hooks/
+    use-open-panel.ts
+  utils/
+    panel-utils.ts
+```
+
+Keep a hook or helper in the feature folder that uses it. Create `hooks/` or `utils/` only when there is a file to put in it.
+
+
 ## Quality checks
 
 Run `pnpm check` before you finish a code change. It runs lint, typecheck and build, the same checks GitHub requires before a merge. If a check fails and you can't fix it, say so and include the error. Never report the work as done without mentioning it.
