@@ -7,7 +7,7 @@ const lineLimit = (max) => ({ max, skipBlankLines: true, skipComments: true });
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Complexity limits, explained in docs/adr/0006-limit-code-complexity-with-eslint.md.
+  // Complexity limits.
   // Limits that existing code breaks are warnings until that code is fixed.
   {
     rules: {
