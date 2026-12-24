@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { saveCvSection, savePersonalInfo, type SaveResult } from "@/lib/actions";
 import { setEntries, setPersonal, type CvContent } from "@/lib/sections/content";
-import { entriesOf, isDirty, type Panel } from "./panels";
+import { entriesOf, isDirty, type Panel } from "./panel-utils";
 
 /** The resume being edited, and saving it one panel at a time. */
 export function useResumeDraft(resumeId: string, initial: CvContent) {

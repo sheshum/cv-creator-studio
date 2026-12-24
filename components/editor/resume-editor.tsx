@@ -7,7 +7,7 @@ import { AddSection } from "./add-section";
 import { EditorHeader } from "./editor-header";
 import { LivePreview } from "./live-preview";
 import { PanelFields } from "./panel-fields";
-import { isDirty, panelTitle, summaryOf, type Panel } from "./panels";
+import { isDirty, panelTitle, summaryOf, type Panel } from "./panel-utils";
 import { SectionPanel } from "./section-panel";
 import { useOpenPanel } from "./use-open-panel";
 import { usePdfDownload } from "./use-pdf-download";
