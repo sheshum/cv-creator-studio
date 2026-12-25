@@ -93,7 +93,13 @@ Keep a hook or helper in the feature folder that uses it. Create `hooks/` or `ut
 
 ## Quality checks
 
-Run `pnpm check` before you finish a code change. It runs lint, typecheck and build, the same checks GitHub requires before a merge. If a check fails and you can't fix it, say so and include the error. Never report the work as done without mentioning it.
+Run `pnpm check:ai` before you finish a code change. It runs lint, typecheck and build, the same checks GitHub requires before a merge, and prints only what you need.
+
+- While fixing a failure, run only that check, for example `pnpm check:ai lint`.
+- Don't pipe the output through `head` or `tail`; it is already short. If it was cut, search the log file it names instead of reading the whole file.
+- If you use sub-agents that share your folder, run the checks yourself after they finish, and tell them not to.
+
+If a check fails and you can't fix it, say so and include the error. Never report the work as done without mentioning it.
 
 ESLint limits complexity, function length and nesting. The limits are in `eslint.config.mjs`. When your code breaks one, change the code, not the check:
 

@@ -1,2 +1,2 @@
-# --verbose also shows ESLint warnings, which do not stop the commit.
-pnpm exec lint-staged --verbose
+# --quiet hides lint-staged's progress lines. --verbose still shows ESLint warnings, which do not stop the commit.
+pnpm exec lint-staged --quiet --verbose
