@@ -150,3 +150,14 @@ export function SectionPanel(props: SectionPanelProps) {
   // header and form, with <SectionActions /> at the end
 }
 ```
+
+## Code comments
+
+Keep comments at minimum. Code explains what, comment explains why. Only if really neccessary.
+
+
+## Other Important Rules
+
+* Before adding code always check if someone already implemented logic that can be reused.
+* __Single Record Principle__ - there should be only ONE place where we specify how something must be done, preferably as a deterministic rule.
+* __Code is cheap. Show me the tests__ - Treat test as an executable specification.
