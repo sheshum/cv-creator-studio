@@ -91,9 +91,35 @@ components/editor/
 Keep a hook or helper in the feature folder that uses it. Create `hooks/` or `utils/` only when there is a file to put in it.
 
 
+## Unit tests
+
+Unit tests protect the core parts of the app, where a mistake can lose or corrupt someone's data. The core folders are listed under `coverage.include` in `vitest.config.mts`. Put a test next to the file it tests, as in `content.test.ts`.
+
+- When you add or change a core rule, add or update its test.
+- Test what a function returns or refuses, not how it works inside.
+- Don't write unit tests for components, database calls or simple glue code.
+- Tests must cover the core folders up to the minimums in `vitest.config.mts`. Don't lower a minimum or exclude files to pass.
+- To make another folder core, ask the user first. Write its tests, then add it to the list.
+
+Bad example:
+```typescript
+// Repeats the data and protects no rule
+it("has a title", () => {
+  expect(SECTIONS.skills.title).toBe("Skills");
+});
+```
+
+Good example:
+```typescript
+it("refuses a full name of only spaces", () => {
+  expect(() => setPersonal(emptyContent(), { fullName: "   " })).toThrow(ContentError);
+});
+```
+
+
 ## Quality checks
 
-Run `pnpm check:ai` before you finish a code change. It runs lint, typecheck and build, the same checks GitHub requires before a merge, and prints only what you need.
+Run `pnpm check:ai` before you finish a code change. It runs lint, typecheck, the unit tests and build, the same checks GitHub runs on every pull request, and prints only what you need.
 
 - While fixing a failure, run only that check, for example `pnpm check:ai lint`.
 - Don't pipe the output through `head` or `tail`; it is already short. If it was cut, search the log file it names instead of reading the whole file.

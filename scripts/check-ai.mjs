@@ -1,10 +1,10 @@
 // Runs the quality checks for AI agents and prints only what they need to act on.
-// Usage: pnpm check:ai [lint] [typecheck] [build] (all three by default)
+// Usage: pnpm check:ai [lint] [typecheck] [test] [build] (all by default)
 import { spawnSync } from "node:child_process";
 import { closeSync, mkdirSync, openSync, readFileSync } from "node:fs";
 import { stripVTControlCharacters } from "node:util";
 
-const CHECKS = ["lint", "typecheck", "build"];
+const CHECKS = ["lint", "typecheck", "test", "build"];
 const LOG_FOLDER = "node_modules/.cache/checks";
 const MAX_LINES = 60;
 const MAX_CHARACTERS = 4000;
@@ -23,6 +23,14 @@ const NOISE = [
   /^[✓\s]*Generating static pages/,
   /^\s*Finalizing page optimization/,
   /^\s+at .*node_modules/,
+  // Vitest: the banner, passed files, totals and separators.
+  /^\s*RUN {2}v/,
+  /^\s*Coverage enabled with/,
+  /^\s*✓ .*\(\d+ tests?\)/,
+  /^\s*(Test Files|Tests|Start at|Duration) {2}/,
+  /^⎯+(\[\d+\/\d+\]⎯+)?$/,
+  /^=+( Coverage summary =+)?$/,
+  /^(Statements|Branches|Functions|Lines) +: /,
 ];
 
 function removeNoise(output) {
@@ -47,6 +55,12 @@ function shorten(text, logFile) {
   return `${kept}\n[${hiddenLines} more lines in ${logFile}]`;
 }
 
+// The final count of tests, such as "1 failed | 4 passed (5)". It goes on the last line, so it is never cut off.
+function countTests(log) {
+  const total = stripVTControlCharacters(log).match(/^\s*Tests {2}(.+)$/m);
+  return total ? `: ${total[1].trim()}` : "";
+}
+
 function runCheck(check) {
   const logFile = `${LOG_FOLDER}/${check}.log`;
   const log = openSync(logFile, "w");
@@ -57,13 +71,14 @@ function runCheck(check) {
   closeSync(log);
 
   const passed = status === 0;
-  const output = removeNoise(readFileSync(logFile, "utf8"));
+  const logText = readFileSync(logFile, "utf8");
+  const output = removeNoise(logText);
   if (!passed) {
     console.log(`${check}: FAILED\n${shorten(output || String(error ?? "(no output)"), logFile)}\n`);
   } else if (check === "lint" && output) {
     console.log(`lint: passed with warnings\n${shorten(output, logFile)}\n`);
   }
-  return passed ? "ok" : "FAILED";
+  return { passed, summary: (passed ? "ok" : "FAILED") + (check === "test" ? countTests(logText) : "") };
 }
 
 const requested = process.argv.slice(2);
@@ -77,12 +92,12 @@ mkdirSync(LOG_FOLDER, { recursive: true });
 const results = {};
 for (const check of CHECKS.filter((name) => requested.length === 0 || requested.includes(name))) {
   // The build would only repeat the same type errors.
-  const skip = check === "build" && results.typecheck === "FAILED";
-  results[check] = skip ? "skipped (typecheck failed)" : runCheck(check);
+  const skip = check === "build" && results.typecheck?.passed === false;
+  results[check] = skip ? { passed: false, summary: "skipped (typecheck failed)" } : runCheck(check);
 }
 console.log(
   Object.entries(results)
-    .map(([check, result]) => `${check} ${result}`)
+    .map(([check, result]) => `${check} ${result.summary}`)
     .join(", "),
 );
-process.exitCode = Object.values(results).every((result) => result === "ok") ? 0 : 1;
+process.exitCode = Object.values(results).every((result) => result.passed) ? 0 : 1;

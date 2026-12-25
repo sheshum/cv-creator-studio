@@ -49,7 +49,8 @@ Important technical decisions, and how to record a new one, are in [`docs/adr`](
 pnpm lint       # ESLint
 pnpm lint:fix   # ESLint, fixing what it can
 pnpm typecheck  # generate Next.js route types, then run tsc
-pnpm check      # lint, typecheck and build; run this before opening a pull request
+pnpm test       # unit tests, with coverage minimums for the core folders
+pnpm check      # lint, typecheck, tests and build; run this before opening a pull request
 pnpm check:ai   # the same checks with short output, for AI agents
 ```
 
@@ -57,7 +58,7 @@ pnpm check:ai   # the same checks with short output, for AI agents
 
 `pnpm install` also sets up git hooks: committing runs ESLint on the staged files, and pushing runs the typecheck. They print little unless something is wrong. If a hook fails, the commit or push is stopped.
 
-GitHub runs lint, typecheck and build on every pull request and on every push to `main`.
+GitHub runs lint, typecheck, tests and build on every pull request and on every push to `main`.
 
 ### PDF export
 
