@@ -93,12 +93,13 @@ Keep a hook or helper in the feature folder that uses it. Create `hooks/` or `ut
 
 ## Unit tests
 
-Unit tests protect the core rules in `lib/sections/`, which decide what a resume can hold. Put a test next to the file it tests, as in `content.test.ts`.
+Unit tests protect the core parts of the app, where a mistake can lose or corrupt someone's data. The core folders are listed under `coverage.include` in `vitest.config.mts`. Put a test next to the file it tests, as in `content.test.ts`.
 
 - When you add or change a core rule, add or update its test.
 - Test what a function returns or refuses, not how it works inside.
 - Don't write unit tests for components, database calls or simple glue code.
-- Tests must cover at least 90% of the lines in `lib/sections/`. Don't lower the minimum or exclude files to pass.
+- Tests must cover the core folders up to the minimum in `vitest.config.mts`. Don't lower the minimum or exclude files to pass.
+- To make another folder core, ask the user first. Write its tests, then add it to the list.
 
 Bad example:
 ```typescript
