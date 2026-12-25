@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SECTIONS } from "./catalog";
-import { addSection, ContentError, emptyContent, MAX_ENTRIES, normalizeEntries, setEntries, setPersonal } from "./content";
+import { addSection, ContentError, emptyContent, MAX_ENTRIES, normalizeEntries, removeSection, setEntries, setPersonal } from "./content";
 
 describe("setPersonal", () => {
   it("trims values and drops fields that are not declared", () => {
@@ -39,6 +39,12 @@ describe("addSection", () => {
 });
 
 describe("setEntries", () => {
+  it("refuses entries for a section that has not been added", () => {
+    expect(() => setEntries(emptyContent(), "skills", [{ name: "SQL" }])).toThrow(
+      new ContentError('Section "skills" has not been added'),
+    );
+  });
+
   it("accepts the maximum number of entries and refuses one more", () => {
     const withSkills = addSection(emptyContent(), "skills");
     const skills = Array.from({ length: MAX_ENTRIES }, (_, index) => ({ name: `Skill ${index}` }));
@@ -47,5 +53,13 @@ describe("setEntries", () => {
     expect(() => setEntries(withSkills, "skills", [...skills, { name: "One more" }])).toThrow(
       new ContentError(`Skills: at most ${MAX_ENTRIES} entries`),
     );
+  });
+});
+
+describe("removeSection", () => {
+  it("removes only the given section", () => {
+    const content = addSection(addSection(emptyContent(), "skills"), "education");
+
+    expect(removeSection(content, "skills").sections).toEqual([{ type: "education", entries: [] }]);
   });
 });

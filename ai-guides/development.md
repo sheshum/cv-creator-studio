@@ -98,7 +98,7 @@ Unit tests protect the core parts of the app, where a mistake can lose or corrup
 - When you add or change a core rule, add or update its test.
 - Test what a function returns or refuses, not how it works inside.
 - Don't write unit tests for components, database calls or simple glue code.
-- Tests must cover the core folders up to the minimum in `vitest.config.mts`. Don't lower the minimum or exclude files to pass.
+- Tests must cover the core folders up to the minimums in `vitest.config.mts`. Don't lower a minimum or exclude files to pass.
 - To make another folder core, ask the user first. Write its tests, then add it to the list.
 
 Bad example:

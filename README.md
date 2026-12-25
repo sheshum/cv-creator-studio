@@ -49,7 +49,7 @@ Important technical decisions, and how to record a new one, are in [`docs/adr`](
 pnpm lint       # ESLint
 pnpm lint:fix   # ESLint, fixing what it can
 pnpm typecheck  # generate Next.js route types, then run tsc
-pnpm test       # unit tests, with a coverage minimum for the core folders
+pnpm test       # unit tests, with coverage minimums for the core folders
 pnpm check      # lint, typecheck, tests and build; run this before opening a pull request
 pnpm check:ai   # the same checks with short output, for AI agents
 ```
