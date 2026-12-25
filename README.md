@@ -56,7 +56,7 @@ pnpm check:ai   # the same checks with short output, for AI agents
 
 `pnpm typecheck` generates the route types first because `tsc` fails without them in a fresh clone. None of these commands need the database.
 
-`pnpm install` also sets up git hooks: committing runs ESLint on the staged files, and pushing runs the typecheck. They print little unless something is wrong. If a hook fails, the commit or push is stopped.
+`pnpm install` also sets up git hooks: committing runs ESLint on the staged files, and pushing runs the typecheck and the unit tests. They print little unless something is wrong. If a hook fails, the commit or push is stopped.
 
 GitHub runs lint, typecheck, tests and build on every pull request and on every push to `main`.
 
