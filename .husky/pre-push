@@ -1,1 +1,1 @@
-pnpm typecheck
+pnpm --silent check:ai typecheck
